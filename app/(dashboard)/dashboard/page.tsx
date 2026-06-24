@@ -24,7 +24,7 @@ function AdminDashboard() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/api/dashboard').then(r => r.json()).then(d => { setData(d); setLoading(false); });
+    fetch('/api/dashboard').then(r => r.json()).then(d => { setData(d); setLoading(false); }).catch(() => setLoading(false));
   }, []);
 
   const s = data?.stats || {};
@@ -121,7 +121,7 @@ function AdminDashboard() {
             <CartesianGrid strokeDasharray="3 3" stroke="#F0F0F0" vertical={false} />
             <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#5B6B63', fontSize: 12 }} />
             <YAxis axisLine={false} tickLine={false} tick={{ fill: '#5B6B63', fontSize: 12 }} tickFormatter={(v: number) => `${v}L`} />
-            <Tooltip formatter={(v: number) => [`${v} L`, 'Collected']} contentStyle={{ borderRadius: 8, border: '1px solid #E5E7EB' }} />
+            <Tooltip formatter={(v: any) => [`${v} L`, 'Collected']} contentStyle={{ borderRadius: 8, border: '1px solid #E5E7EB' }} />
             <Bar dataKey="val" fill="#1B5E20" radius={[6, 6, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
@@ -137,8 +137,8 @@ function BuyerDashboard() {
   const user = useUser();
 
   useEffect(() => {
-    fetch('/api/oil').then(r => r.json()).then(setOilData);
-    fetch('/api/ewaste').then(r => r.json()).then(setEwasteData);
+    fetch('/api/oil').then(r => r.json()).then(setOilData).catch(() => {});
+    fetch('/api/ewaste').then(r => r.json()).then(setEwasteData).catch(() => {});
   }, []);
 
   const oilListings    = oilData?.listings    || [];
@@ -282,7 +282,7 @@ function RecyclerDashboard() {
   const user = useUser();
 
   useEffect(() => {
-    fetch('/api/pickups').then(r => r.json()).then(d => setPickups(d.pickups || []));
+    fetch('/api/pickups').then(r => r.json()).then(d => setPickups(d.pickups || [])).catch(() => {});
   }, []);
 
   const pending   = pickups.filter(p => p.status === 'requested' || p.status === 'scheduled').length;

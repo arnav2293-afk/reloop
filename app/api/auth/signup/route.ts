@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 
 export async function POST(req: NextRequest) {
-  const { name, email, password, role, institution, department, phone } = await req.json();
+  const { name, email, password, role, institution, department, phone, docType, docName } = await req.json();
 
   if (!name || !email || !password || !role) {
     return NextResponse.json({ error: 'Name, email, password and role are required.' }, { status: 400 });
@@ -51,6 +51,15 @@ export async function POST(req: NextRequest) {
     );
 
     const user = result.rows[0];
+
+    // Handle Compliance Document
+    if (role === 'buyer' && docType && docName) {
+      await client.query(
+        `INSERT INTO compliance_docs (doc_code, user_id, doc_type, doc_name, issued_date, status, file_url)
+         VALUES ($1, $2, $3, $4, NOW(), 'valid', $5)`,
+        [`DOC-${user.id}-${Math.floor(Math.random() * 10000)}`, user.id, docType, docName, `/mock-uploads/${docName}`]
+      );
+    }
 
     const token = jwt.sign(
       { id: user.id, email: user.email, role: user.role, name: user.name },

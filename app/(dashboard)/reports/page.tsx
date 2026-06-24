@@ -191,7 +191,7 @@ export default function ReportsPage() {
   const [dlKey, setDlKey]     = useState<string | null>(null);
 
   useEffect(() => {
-    fetch('/api/reports').then(r => r.json()).then(d => { setData(d); setLoading(false); });
+    fetch('/api/reports').then(r => r.json()).then(d => { setData(d); setLoading(false); }).catch(() => setLoading(false));
   }, []);
 
   const monthly = data?.monthly || [];
@@ -243,7 +243,7 @@ export default function ReportsPage() {
                 <CartesianGrid strokeDasharray="3 3" stroke="#F0F0F0" vertical={false} />
                 <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#5B6B63', fontSize: 12 }} />
                 <YAxis axisLine={false} tickLine={false} tick={{ fill: '#5B6B63', fontSize: 12 }} tickFormatter={(v: number) => `₹${v/1000}K`} />
-                <Tooltip formatter={(v: number) => [`₹${Number(v).toLocaleString('en-IN')}`, 'Revenue']} contentStyle={{ borderRadius: 8, border: '1px solid #E5E7EB' }} />
+                <Tooltip formatter={(v: any) => [`₹${Number(v).toLocaleString('en-IN')}`, 'Revenue']} contentStyle={{ borderRadius: 8, border: '1px solid #E5E7EB' }} />
                 <Bar dataKey="revenue" fill="#1B5E20" radius={[6,6,0,0]} />
               </BarChart>
             </ResponsiveContainer>

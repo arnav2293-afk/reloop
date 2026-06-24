@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Plus, Cpu, IndianRupee, PackageCheck, Recycle } from 'lucide-react';
+import { Plus, Cpu, IndianRupee, PackageCheck, Recycle, Sparkles } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import TopBar from '../../components/TopBar';
 import StatCard from '../../components/StatCard';
@@ -19,13 +19,81 @@ const triageColors: Record<string, string> = {
 export default function EWastePage() {
   const user = useUser();
   const canList = user?.role === 'admin' || user?.role === 'dept_head' || user?.role === 'recycler';
+  const isBuyer = user?.role === 'buyer' || user?.role === 'recycler';
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ item_name: '', category: 'laptop', brand: '', condition: 'working', ai_triage: 'resell', ai_price_min: '', ai_price_max: '' });
   const [saving, setSaving] = useState(false);
+  const [buying, setBuying] = useState<number | null>(null);
 
-  const load = () => fetch('/api/ewaste').then(r => r.json()).then(d => { setData(d); setLoading(false); });
+  // AI Triage Estimator state
+  const [estCat, setEstCat] = useState('laptop');
+  const [estCond, setEstCond] = useState('working');
+  const [estCosmetic, setEstCosmetic] = useState('good');
+  const [estFunctional, setEstFunctional] = useState('fully_functional');
+  const [estBrand, setEstBrand] = useState('');
+  const [estAge, setEstAge] = useState('1-3');
+  const [estAcc, setEstAcc] = useState('yes');
+  const [estLoading, setEstLoading] = useState(false);
+  const [estResult, setEstResult] = useState<{ triage: string, min: number, max: number } | null>(null);
+
+  const calcEwasteAI = (category: string, condition: string, cosmetic: string, functional: string, brand: string, age: string, acc: string) => {
+    let base = 5000;
+    if (category === 'laptop') base = 25000;
+    else if (category === 'mobile') base = 12000;
+    else if (category === 'monitor') base = 8000;
+    else if (category === 'battery') base = 500;
+    else if (category === 'accessories') base = 300;
+    
+    const b = brand.toLowerCase();
+    if (b.includes('apple') || b.includes('mac')) base *= 1.5;
+    else if (b.includes('dell') || b.includes('hp') || b.includes('samsung')) base *= 1.1;
+
+    let ageMult = 1.0;
+    if (age === '<1') ageMult = 1.2;
+    else if (age === '1-3') ageMult = 0.8;
+    else if (age === '3-5') ageMult = 0.5;
+    else if (age === '>5') ageMult = 0.3;
+    base *= ageMult;
+
+    if (acc === 'yes') base *= 1.1;
+
+    let cosmeticMult = 1.0;
+    if (cosmetic === 'flawless') cosmeticMult = 1.2;
+    else if (cosmetic === 'good') cosmeticMult = 1.0;
+    else if (cosmetic === 'fair') cosmeticMult = 0.8;
+    else if (cosmetic === 'poor') cosmeticMult = 0.5;
+    base *= cosmeticMult;
+
+    let funcMult = 1.0;
+    if (functional === 'fully_functional') funcMult = 1.0;
+    else if (functional === 'battery_issues') funcMult = 0.8;
+    else if (functional === 'screen_issues') funcMult = 0.6;
+    else if (functional === 'logic_board_issues') funcMult = 0.3;
+    base *= funcMult;
+
+    let triage = 'recycle';
+    let mult = 0.1;
+    if (condition === 'working' && functional === 'fully_functional') { triage = 'resell'; mult = 1.0; }
+    else if (condition === 'repairable' || functional !== 'fully_functional') { triage = 'repair'; mult = 0.4; }
+    else if (condition === 'mixed') { triage = 'donate'; mult = 0.2; }
+    
+    // Auto-adjust triage for old items
+    if (age === '>5' && triage === 'resell') triage = 'donate';
+    
+    return { triage, min: Math.round(base * mult * 0.8), max: Math.round(base * mult * 1.2) };
+  };
+
+  const handleEstimate = () => {
+    setEstLoading(true);
+    setTimeout(() => {
+      setEstResult(calcEwasteAI(estCat, estCond, estCosmetic, estFunctional, estBrand, estAge, estAcc));
+      setEstLoading(false);
+    }, 600);
+  };
+
+  const load = () => fetch('/api/ewaste').then(r => r.json()).then(d => { setData(d); setLoading(false); }).catch(() => setLoading(false));
   useEffect(() => { load(); }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -37,6 +105,17 @@ export default function EWastePage() {
       body: JSON.stringify({ ...form, ai_price_min: Number(form.ai_price_min), ai_price_max: Number(form.ai_price_max) }),
     });
     setSaving(false); setShowForm(false); load();
+  };
+
+  const handleBuy = async (id: number) => {
+    setBuying(id);
+    await fetch('/api/ewaste/buy', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ listing_id: id }),
+    });
+    setBuying(null);
+    load();
   };
 
   const listings = data?.listings || [];
@@ -126,7 +205,7 @@ export default function EWastePage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-100">
-                  {['ID', 'Item', 'Category', 'Condition', 'AI Triage', 'AI Value', 'Status'].map(h => (
+                  {['ID', 'Item', 'Category', 'Condition', 'AI Triage', 'AI Value', 'Status', isBuyer ? 'Action' : ''].filter(Boolean).map(h => (
                     <th key={h} className="text-left pb-3 font-medium" style={{ color: '#5B6B63' }}>{h}</th>
                   ))}
                 </tr>
@@ -147,6 +226,19 @@ export default function EWastePage() {
                       <td className="py-3">
                         <span className="text-xs font-semibold px-2.5 py-1 rounded-full capitalize" style={{ color: s.color, background: s.bg }}>{item.status}</span>
                       </td>
+                      {isBuyer && (
+                        <td className="py-3">
+                          {item.status === 'listed' ? (
+                            <button onClick={() => handleBuy(item.id)} disabled={buying === item.id}
+                              className="text-xs font-semibold px-3 py-1.5 rounded-lg text-white disabled:opacity-50"
+                              style={{ background: '#1B5E20' }}>
+                              {buying === item.id ? 'Buying...' : 'Buy Now'}
+                            </button>
+                          ) : (
+                            <span className="text-xs font-semibold" style={{ color: '#5B6B63' }}>—</span>
+                          )}
+                        </td>
+                      )}
                     </tr>
                   );
                 })}
@@ -156,22 +248,88 @@ export default function EWastePage() {
         </div>
 
         <div className="w-64 bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-          <h3 className="font-bold text-sm mb-4" style={{ color: '#1F2A24' }}>AI TRIAGE GUIDE</h3>
+          <div className="flex items-center gap-2 mb-4">
+            <Sparkles size={15} style={{ color: '#F59E0B' }} />
+            <h3 className="font-bold text-sm" style={{ color: '#1F2A24' }}>AI TRIAGE ESTIMATOR</h3>
+          </div>
           <div className="space-y-3">
-            {[
-              { label: 'Resell',  desc: 'Working, good condition',   color: '#1B5E20', bg: '#F1F8F0' },
-              { label: 'Repair',  desc: 'Repairable with minor work', color: '#2196F3', bg: '#E8F2FC' },
-              { label: 'Recycle', desc: 'Non-functional components',  color: '#F59E0B', bg: '#FDF3E3' },
-              { label: 'Donate',  desc: 'Functional but low value',   color: '#9333EA', bg: '#F5F3FF' },
-            ].map(({ label, desc, color, bg }) => (
-              <div key={label} className="flex items-center gap-3 p-3 rounded-xl" style={{ background: bg }}>
-                <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: color }}></div>
-                <div>
-                  <div className="text-sm font-semibold" style={{ color }}>{label}</div>
-                  <div className="text-xs" style={{ color: '#5B6B63' }}>{desc}</div>
-                </div>
+            <div>
+              <label className="text-xs font-medium block mb-1" style={{ color: '#5B6B63' }}>Category</label>
+              <select value={estCat} onChange={e => { setEstCat(e.target.value); setEstResult(null); }}
+                className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 bg-white">
+                <option value="laptop">Laptop</option><option value="mobile">Mobile</option>
+                <option value="monitor">Monitor</option><option value="battery">Battery</option>
+                <option value="accessories">Accessories</option><option value="other">Other</option>
+              </select>
+            </div>
+            <div>
+              <label className="text-xs font-medium block mb-1" style={{ color: '#5B6B63' }}>Brand (Optional)</label>
+              <input type="text" placeholder="e.g. Apple, Dell" value={estBrand} onChange={e => { setEstBrand(e.target.value); setEstResult(null); }}
+                className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label className="text-xs font-medium block mb-1" style={{ color: '#5B6B63' }}>Overall Condition</label>
+              <select value={estCond} onChange={e => { setEstCond(e.target.value); setEstResult(null); }}
+                className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 bg-white">
+                <option value="working">Working</option><option value="repairable">Repairable</option>
+                <option value="dead">Dead</option><option value="mixed">Mixed</option>
+              </select>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="text-xs font-medium block mb-1" style={{ color: '#5B6B63' }}>Cosmetics</label>
+                <select value={estCosmetic} onChange={e => { setEstCosmetic(e.target.value); setEstResult(null); }}
+                  className="w-full text-sm border border-gray-200 rounded-lg px-2 py-2 bg-white">
+                  <option value="flawless">Flawless</option><option value="good">Good</option>
+                  <option value="fair">Fair (Dents)</option><option value="poor">Poor</option>
+                </select>
               </div>
-            ))}
+              <div>
+                <label className="text-xs font-medium block mb-1" style={{ color: '#5B6B63' }}>Functionality</label>
+                <select value={estFunctional} onChange={e => { setEstFunctional(e.target.value); setEstResult(null); }}
+                  className="w-full text-sm border border-gray-200 rounded-lg px-2 py-2 bg-white">
+                  <option value="fully_functional">100% OK</option><option value="battery_issues">Battery Bad</option>
+                  <option value="screen_issues">Screen Bad</option><option value="logic_board_issues">Board Dead</option>
+                </select>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="text-xs font-medium block mb-1" style={{ color: '#5B6B63' }}>Device Age</label>
+                <select value={estAge} onChange={e => { setEstAge(e.target.value); setEstResult(null); }}
+                  className="w-full text-sm border border-gray-200 rounded-lg px-2 py-2 bg-white">
+                  <option value="<1">&lt; 1 yr</option><option value="1-3">1-3 yrs</option>
+                  <option value="3-5">3-5 yrs</option><option value=">5">&gt; 5 yrs</option>
+                </select>
+              </div>
+              <div>
+                <label className="text-xs font-medium block mb-1" style={{ color: '#5B6B63' }}>Accessories</label>
+                <select value={estAcc} onChange={e => { setEstAcc(e.target.value); setEstResult(null); }}
+                  className="w-full text-sm border border-gray-200 rounded-lg px-2 py-2 bg-white">
+                  <option value="yes">Included</option><option value="no">Missing</option>
+                </select>
+              </div>
+            </div>
+            <button onClick={handleEstimate} disabled={estLoading}
+              className="w-full py-2.5 rounded-xl text-sm font-semibold text-white flex items-center justify-center gap-2 disabled:opacity-70"
+              style={{ background: '#1B5E20' }}>
+              {estLoading ? <><span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" /> Analyzing...</> : <><Sparkles size={13} /> Run AI Triage</>}
+            </button>
+            <div className="rounded-xl p-3 text-center" style={{ background: estResult ? '#F1F8F0' : '#F9FAFB' }}>
+              <div className="text-xs mb-1" style={{ color: '#5B6B63' }}>{estResult ? 'AI Suggested Triage' : 'Fill fields & click Run'}</div>
+              {estResult ? (
+                <>
+                  <div className="text-lg font-bold capitalize mb-1" style={{ color: triageColors[estResult.triage] || '#1B5E20' }}>
+                    {estResult.triage}
+                  </div>
+                  <div className="text-sm font-bold" style={{ color: '#F59E0B' }}>
+                    ₹{estResult.min.toLocaleString('en-IN')} – ₹{estResult.max.toLocaleString('en-IN')}
+                  </div>
+                </>
+              ) : (
+                <div className="text-xl font-bold" style={{ color: '#9CA3AF', fontFamily: 'Georgia, serif' }}>—</div>
+              )}
+            </div>
           </div>
           <div className="mt-4 p-3 rounded-xl" style={{ background: '#F1F8F0' }}>
             <div className="text-xs font-medium mb-1" style={{ color: '#5B6B63' }}>CPCB Authorized Recyclers</div>

@@ -3,6 +3,7 @@ import pool from '@/lib/db';
 import { getUserFromToken } from '@/lib/auth';
 
 export async function GET() {
+  try {
   const authUser = await getUserFromToken();
   const userId = authUser?.id ?? 1;
   const client = await pool.connect();
@@ -43,5 +44,8 @@ export async function GET() {
     return NextResponse.json(notifications);
   } finally {
     client.release();
+  }
+  } catch {
+    return NextResponse.json([]);
   }
 }

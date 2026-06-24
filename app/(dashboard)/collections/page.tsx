@@ -121,7 +121,7 @@ export default function CollectionsPage() {
   const [dlId, setDlId]       = useState<number | null>(null);
 
   useEffect(() => {
-    fetch('/api/collections').then(r => r.json()).then(d => { setData(d); setLoading(false); });
+    fetch('/api/collections').then(r => r.json()).then(d => { setData(d); setLoading(false); }).catch(() => setLoading(false));
   }, []);
 
   const history = data?.history || [];
@@ -203,7 +203,7 @@ export default function CollectionsPage() {
             <CartesianGrid strokeDasharray="3 3" stroke="#F0F0F0" vertical={false} />
             <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#5B6B63', fontSize: 12 }} />
             <YAxis axisLine={false} tickLine={false} tick={{ fill: '#5B6B63', fontSize: 12 }} tickFormatter={(v: number) => `₹${v / 1000}K`} />
-            <Tooltip formatter={(v: number, name: string) => [`₹${Number(v).toLocaleString('en-IN')}`, name === 'oil' ? 'Used Oil' : 'E-Waste']} contentStyle={{ borderRadius: 8, border: '1px solid #E5E7EB' }} />
+            <Tooltip formatter={(v: any, name: any) => [`₹${Number(v).toLocaleString('en-IN')}`, name === 'oil' ? 'Used Oil' : 'E-Waste']} contentStyle={{ borderRadius: 8, border: '1px solid #E5E7EB' }} />
             <Bar dataKey="oil"    fill="#F59E0B" radius={[4, 4, 0, 0]} name="oil"    />
             <Bar dataKey="ewaste" fill="#1B5E20" radius={[4, 4, 0, 0]} name="ewaste" />
           </BarChart>

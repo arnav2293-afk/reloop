@@ -5,9 +5,12 @@ import TopBar from '../../components/TopBar';
 import StatCard from '../../components/StatCard';
 import { jsPDF } from 'jspdf';
 
-function getComplianceStatus(docs: any[]) {
+import { useUser } from '@/lib/useUser';
+
+function getComplianceStatus(docs: any[], role: string) {
   const hasFSSAI   = docs.some(d => d.doc_name?.toLowerCase().includes('fssai') || d.doc_type === 'fssai');
   const hasEWaste  = docs.some(d => d.doc_name?.toLowerCase().includes('e-waste') || d.doc_type === 'ewaste');
+  const hasEPR     = docs.some(d => d.doc_name?.toLowerCase().includes('epr') || d.doc_type === 'epr');
   const validCount = docs.filter(d => d.status === 'valid').length;
   const total      = docs.length;
   const expiringSoon = docs.filter(d => {
@@ -16,43 +19,211 @@ function getComplianceStatus(docs: any[]) {
     return days > 0 && days < 30;
   }).length;
 
-  return [
-    {
-      name: 'FSSAI Compliance',
-      status: hasFSSAI ? 'Compliant' : total === 0 ? 'No Data' : 'Pending',
-      detail: hasFSSAI ? 'All oil disposals certified' : 'No FSSAI docs found',
-      icon: hasFSSAI ? CheckCircle2 : AlertCircle,
-      color: hasFSSAI ? '#1B5E20' : '#F59E0B',
-      bg:    hasFSSAI ? '#F1F8F0'  : '#FDF3E3',
-    },
-    {
-      name: 'E-Waste Management Rules 2022',
-      status: hasEWaste ? 'Compliant' : total === 0 ? 'No Data' : 'Pending',
-      detail: hasEWaste ? 'CPCB recyclers verified' : 'No e-waste docs found',
-      icon: hasEWaste ? CheckCircle2 : AlertCircle,
-      color: hasEWaste ? '#1B5E20' : '#F59E0B',
-      bg:    hasEWaste ? '#F1F8F0'  : '#FDF3E3',
-    },
-    {
-      name: 'NAAC Green Campus Metrics',
-      status: validCount >= 3 ? 'On Track' : 'Partial',
-      detail: `${validCount} of ${Math.max(total, 5)} SDG indicators tracked`,
-      icon: validCount >= 3 ? CheckCircle2 : AlertCircle,
-      color: validCount >= 3 ? '#1B5E20' : '#F59E0B',
-      bg:    validCount >= 3 ? '#F1F8F0'  : '#FDF3E3',
-    },
-    {
-      name: 'CSR/ESG Annual Report',
-      status: expiringSoon > 0 ? `${expiringSoon} expiring soon` : 'Due Oct',
-      detail: expiringSoon > 0 ? 'Review & renew before deadline' : 'Q3 data being collected',
-      icon: expiringSoon > 0 ? Clock : AlertCircle,
-      color: expiringSoon > 0 ? '#EF4444' : '#2196F3',
-      bg:    expiringSoon > 0 ? '#FEF2F2' : '#E8F2FC',
-    },
-  ];
+  const statuses = [];
+
+  if (role === 'buyer') {
+    statuses.push(
+      {
+        name: 'EPR Certificates (Producers)',
+        status: hasEPR || hasEWaste ? 'Compliant' : total === 0 ? 'No Data' : 'Pending',
+        detail: hasEPR || hasEWaste ? 'EPR matching certified' : 'No EPR docs found',
+        icon: hasEPR || hasEWaste ? CheckCircle2 : AlertCircle,
+        color: hasEPR || hasEWaste ? '#1B5E20' : '#F59E0B',
+        bg:    hasEPR || hasEWaste ? '#F1F8F0'  : '#FDF3E3',
+      },
+      {
+        name: 'Authorized Recycler License',
+        status: hasEWaste ? 'Compliant' : total === 0 ? 'No Data' : 'Pending',
+        detail: hasEWaste ? 'Valid CPCB authorization' : 'No recycler license found',
+        icon: hasEWaste ? CheckCircle2 : AlertCircle,
+        color: hasEWaste ? '#1B5E20' : '#F59E0B',
+        bg:    hasEWaste ? '#F1F8F0'  : '#FDF3E3',
+      },
+      {
+        name: 'FSSAI License Validation',
+        status: hasFSSAI ? 'Compliant' : total === 0 ? 'No Data' : 'Pending',
+        detail: hasFSSAI ? 'Verified for RUCO collection' : 'No FSSAI docs found',
+        icon: hasFSSAI ? CheckCircle2 : AlertCircle,
+        color: hasFSSAI ? '#1B5E20' : '#F59E0B',
+        bg:    hasFSSAI ? '#F1F8F0'  : '#FDF3E3',
+      }
+    );
+  } else {
+    statuses.push(
+      {
+        name: 'FSSAI Compliance',
+        status: hasFSSAI ? 'Compliant' : total === 0 ? 'No Data' : 'Pending',
+        detail: hasFSSAI ? 'All oil disposals certified' : 'No FSSAI docs found',
+        icon: hasFSSAI ? CheckCircle2 : AlertCircle,
+        color: hasFSSAI ? '#1B5E20' : '#F59E0B',
+        bg:    hasFSSAI ? '#F1F8F0'  : '#FDF3E3',
+      },
+      {
+        name: 'E-Waste Management Rules 2022',
+        status: hasEWaste ? 'Compliant' : total === 0 ? 'No Data' : 'Pending',
+        detail: hasEWaste ? 'CPCB recyclers verified' : 'No e-waste docs found',
+        icon: hasEWaste ? CheckCircle2 : AlertCircle,
+        color: hasEWaste ? '#1B5E20' : '#F59E0B',
+        bg:    hasEWaste ? '#F1F8F0'  : '#FDF3E3',
+      },
+      {
+        name: 'NAAC Green Campus Metrics',
+        status: validCount >= 3 ? 'On Track' : 'Partial',
+        detail: `${validCount} of ${Math.max(total, 5)} SDG indicators tracked`,
+        icon: validCount >= 3 ? CheckCircle2 : AlertCircle,
+        color: validCount >= 3 ? '#1B5E20' : '#F59E0B',
+        bg:    validCount >= 3 ? '#F1F8F0'  : '#FDF3E3',
+      }
+    );
+  }
+
+  statuses.push({
+    name: 'CSR/ESG Annual Report',
+    status: expiringSoon > 0 ? `${expiringSoon} expiring soon` : 'Due Oct',
+    detail: expiringSoon > 0 ? 'Review & renew before deadline' : 'Q3 data being collected',
+    icon: expiringSoon > 0 ? Clock : AlertCircle,
+    color: expiringSoon > 0 ? '#EF4444' : '#2196F3',
+    bg:    expiringSoon > 0 ? '#FEF2F2' : '#E8F2FC',
+  });
+
+  return statuses;
 }
 
-function downloadCert(doc: any) {
+function downloadFSSAICert(doc: any, user: any) {
+  const issued  = doc.issued_date  ? new Date(doc.issued_date).toLocaleDateString('en-IN') : '—';
+  const expires = doc.expires_date ? new Date(doc.expires_date).toLocaleDateString('en-IN') : 'N/A';
+
+  const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const W = 210, H = 297;
+  
+  // Outer Border
+  pdf.setDrawColor(0);
+  pdf.setLineWidth(0.5);
+  pdf.rect(5, 5, W - 10, H - 10);
+  
+  // Header Texts
+  pdf.setFont('helvetica', 'bold');
+  pdf.setFontSize(14);
+  pdf.text('Form C', W/2, 25, { align: 'center' });
+  pdf.text('Government of India', W/2, 32, { align: 'center' });
+  pdf.setFontSize(12);
+  pdf.text('Food Safety and Standards Authority of India', W/2, 38, { align: 'center' });
+  pdf.text('License under FSS Act, 2006', W/2, 44, { align: 'center' });
+  
+  // Logos (Text representations)
+  pdf.setFontSize(28);
+  pdf.setTextColor(30, 64, 175); // Blue
+  pdf.text('fssai', 20, 35);
+  
+  pdf.setFontSize(10);
+  pdf.setTextColor(0);
+  pdf.text('Satyameva Jayate', W - 35, 40, { align: 'center' });
+
+  // License Number
+  pdf.setFontSize(11);
+  pdf.setFont('helvetica', 'bold');
+  pdf.text(`License Number: ${doc.doc_code}`, W/2, 60, { align: 'center' });
+  
+  // Details
+  pdf.setFontSize(10);
+  pdf.setFont('helvetica', 'normal');
+  
+  let startY = 80;
+  const lineSpacing = 12;
+  
+  pdf.text('1. Name & Registered Office address of Licensee:', 15, startY);
+  pdf.setFont('helvetica', 'bold');
+  pdf.text(doc.buyer_name || user?.name || 'ReLoop Authorized Partner', 95, startY, { maxWidth: 100 });
+  
+  startY += lineSpacing;
+  pdf.setFont('helvetica', 'normal');
+  pdf.text('2. Address of Authorized Premises:', 15, startY);
+  pdf.setFont('helvetica', 'bold');
+  pdf.text(user?.institution || 'Registered Premises', 95, startY, { maxWidth: 100 });
+  
+  startY += lineSpacing;
+  pdf.setFont('helvetica', 'normal');
+  pdf.text('3. Kind of Business:', 15, startY);
+  pdf.setFont('helvetica', 'bold');
+  pdf.text('Manufacturer - General Manufacturing', 95, startY);
+  pdf.text('Trade/Retail - e-Commerce', 95, startY + 5);
+  
+  startY += lineSpacing + 5;
+  pdf.setFont('helvetica', 'normal');
+  pdf.text('4. Dairy Business Details:', 15, startY);
+  pdf.setFont('helvetica', 'bold');
+  pdf.text('No', 95, startY);
+  
+  startY += lineSpacing;
+  pdf.setFont('helvetica', 'normal');
+  pdf.text('5. Category of License:', 15, startY);
+  pdf.setFont('helvetica', 'bold');
+  pdf.text('Central License', 95, startY);
+  
+  startY += 20;
+  pdf.setFont('helvetica', 'normal');
+  pdf.setFontSize(8);
+  const disclaimer = 'This license is granted under and is subject to the provisions of FSS Act, 2006 all of which must be complied with by the licensee.';
+  pdf.text(disclaimer, 15, startY, { maxWidth: W - 30 });
+  
+  startY += 20;
+  pdf.setFontSize(10);
+  pdf.text('Place:', 15, startY);
+  pdf.text('FSSAI Delhi', 40, startY);
+  
+  pdf.setFont('helvetica', 'bold');
+  pdf.text('Designated Officer', W - 45, startY);
+  
+  startY += 8;
+  pdf.setFont('helvetica', 'normal');
+  pdf.text('Issued On:', 15, startY);
+  pdf.text(issued, 40, startY);
+  
+  startY += 8;
+  pdf.text('Valid Upto:', 15, startY);
+  pdf.text(expires, 40, startY);
+  
+  // Annexures
+  startY += 20;
+  pdf.setFont('helvetica', 'bold');
+  pdf.setFontSize(10);
+  pdf.text('Annexures:', 15, startY);
+  pdf.setFont('helvetica', 'normal');
+  pdf.setFontSize(9);
+  pdf.setTextColor(30, 64, 175);
+  pdf.text('1. Product Annexure', 15, startY + 6);
+  pdf.text('2. Validity Annexure', 15, startY + 12);
+  pdf.text('3. Non-Form C Annexure', 15, startY + 18);
+  pdf.text('4. Conditions Of License', 15, startY + 24);
+  pdf.setTextColor(0);
+
+  // Footer Note
+  startY += 40;
+  pdf.setFont('helvetica', 'bold');
+  pdf.setFontSize(9);
+  pdf.text('Note:', 15, startY);
+  
+  startY += 6;
+  pdf.setFont('helvetica', 'bold');
+  pdf.setFontSize(8);
+  const note1 = '1. Application for renewal of License can be filed as early as 180 days prior to expiry date of License. You can file application for renewal or modification of License by login into FSSAI\'s Food Safety Compliance System(https://foscos.fssai.gov.in) with your user id and password or call us at 1800112100 for any clarification.';
+  const note2 = '2. This License is only to commence or carry on food businesses and not for any other purpose.';
+  const note3 = '3. This is computer generated license and doesn\'t require any signature or stamp by authority.';
+  
+  pdf.text(note1, 15, startY, { maxWidth: W - 30 });
+  startY += 12;
+  pdf.text(note2, 15, startY, { maxWidth: W - 30 });
+  startY += 8;
+  pdf.text(note3, 15, startY, { maxWidth: W - 30 });
+
+  pdf.save(`${doc.doc_code}-FSSAI-License.pdf`);
+}
+
+function downloadCert(doc: any, user: any) {
+  if (doc.doc_type === 'fssai') {
+    return downloadFSSAICert(doc, user);
+  }
+
   const issued    = doc.issued_date  ? new Date(doc.issued_date).toLocaleDateString('en-IN',  { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
   const expires   = doc.expires_date ? new Date(doc.expires_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : 'N/A';
   const generated = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -115,26 +286,27 @@ function downloadCert(doc: any) {
   pdf.save(`${doc.doc_code}-${doc.doc_name.replace(/\s+/g,'-')}.pdf`);
 }
 
-function exportAll(docs: any[]) {
-  docs.forEach((doc, i) => setTimeout(() => downloadCert(doc), i * 400));
+function exportAll(docs: any[], user: any) {
+  docs.forEach((doc, i) => setTimeout(() => downloadCert(doc, user), i * 400));
 }
 
 export default function CompliancePage() {
+  const user                          = useUser();
   const [data, setData]               = useState<any>(null);
   const [loading, setLoading]         = useState(true);
   const [downloading, setDownloading] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch('/api/compliance').then(r => r.json()).then(d => { setData(d); setLoading(false); });
+    fetch('/api/compliance').then(r => r.json()).then(d => { setData(d); setLoading(false); }).catch(() => setLoading(false));
   }, []);
 
   const docs  = data?.docs  || [];
   const stats = data?.stats || {};
-  const complianceStatus = getComplianceStatus(docs);
+  const complianceStatus = getComplianceStatus(docs, user?.role || 'dept_head');
 
   const handleDownload = (doc: any) => {
     setDownloading(doc.doc_code);
-    setTimeout(() => { downloadCert(doc); setDownloading(null); }, 400);
+    setTimeout(() => { downloadCert(doc, user); setDownloading(null); }, 400);
   };
 
   return (
@@ -172,7 +344,7 @@ export default function CompliancePage() {
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-bold text-base" style={{ color: '#1F2A24' }}>CERTIFICATES & DOCUMENTS</h3>
-          <button onClick={() => exportAll(docs)} disabled={loading || docs.length === 0}
+          <button onClick={() => exportAll(docs, user)} disabled={loading || docs.length === 0}
             className="flex items-center gap-2 text-xs px-4 py-1.5 rounded-lg font-semibold text-white disabled:opacity-50 transition-opacity"
             style={{ background: '#1B5E20' }}>
             <Download size={13} /> Export All ({docs.length})

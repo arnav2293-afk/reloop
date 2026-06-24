@@ -16,7 +16,7 @@ const nav = [
   { label: 'My Collections', href: '/collections',  icon: Archive,         roles: ['admin','dept_head'] },
   { label: 'My Orders',      href: '/orders',       icon: ShoppingBag,     roles: ['buyer'] },
   { label: 'Seller Portal',  href: '/seller',       icon: Store,           roles: ['admin','dept_head'] },
-  { label: 'Compliance Docs',href: '/compliance',   icon: FileText,        roles: ['admin','dept_head'] },
+  { label: 'Compliance Docs',href: '/compliance',   icon: FileText,        roles: ['admin','dept_head','buyer'] },
   { label: 'Reports',        href: '/reports',      icon: BarChart2,       roles: ['admin'] },
   { label: 'Admin Panel',    href: '/admin',        icon: ShieldCheck,     roles: ['admin'] },
   { label: 'Leaderboard',   href: '/leaderboard',  icon: Trophy,          roles: ['admin','dept_head','buyer','recycler'] },

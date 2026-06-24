@@ -14,7 +14,12 @@ export async function GET() {
         ORDER BY issued_date DESC
       `, [userId]),
       client.query(`
-        SELECT COUNT(*) FILTER (WHERE status='valid') AS valid_count, COUNT(*) AS total_count
+        SELECT
+          COUNT(*) FILTER (WHERE status='valid') AS valid_count,
+          COUNT(*) AS total_count,
+          COUNT(*) FILTER (WHERE doc_type IN ('fssai','cpcb')) AS epr_count,
+          COUNT(*) FILTER (WHERE doc_type = 'ewaste_auth') AS ewaste_count,
+          COUNT(*) FILTER (WHERE doc_type = 'esg_report') AS esg_count
         FROM compliance_docs WHERE user_id = $1
       `, [userId]),
     ]);

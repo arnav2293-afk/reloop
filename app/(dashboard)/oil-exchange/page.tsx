@@ -51,7 +51,7 @@ export default function OilExchangePage() {
   const [aiResult,  setAiResult]  = useState<{ min: number; max: number } | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
 
-  const load = () => fetch('/api/oil').then(r => r.json()).then(d => { setData(d); setLoading(false); });
+  const load = () => fetch('/api/oil').then(r => r.json()).then(d => { setData(d); setLoading(false); }).catch(() => setLoading(false));
   useEffect(() => { load(); }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -93,6 +93,28 @@ export default function OilExchangePage() {
         <StatCard label="Revenue This Month"    value={`₹${Number(stats.revenue || 0).toLocaleString('en-IN')}`} change="+18%" changeType="up" icon={IndianRupee} color="amber" />
         <StatCard label="Oil Diverted"          value={`${Number(stats.diverted || 0).toFixed(0)}`} unit="L" change="+12%" changeType="up" icon={Recycle} color="blue" />
         <StatCard label="AI Price Accuracy"     value="94" unit="%" change="Stable" changeType="stable" icon={TrendingUp} color="green" />
+      </div>
+
+      {/* Grade Legend */}
+      <div className="flex items-center gap-3 mb-5 px-1">
+        <span className="text-xs font-semibold" style={{ color: '#5B6B63' }}>OIL GRADE GUIDE:</span>
+        {[
+          { grade: 'A', label: 'Grade A — Premium', desc: 'Pure, filtered, FFA < 2%. Highest biodiesel yield. Best price.', color: '#1B5E20', bg: '#F1F8F0', border: '#A7D7A9' },
+          { grade: 'B', label: 'Grade B — Standard', desc: 'Light sediment, FFA 2–5%. Good yield after processing.', color: '#F59E0B', bg: '#FDF3E3', border: '#FCD68A' },
+          { grade: 'C', label: 'Grade C — Basic', desc: 'Mixed/unfiltered, FFA > 5%. Lower yield, needs extra refining.', color: '#DC2626', bg: '#FEF2F2', border: '#FCA5A5' },
+        ].map(({ grade, label, desc, color, bg, border }) => (
+          <div key={grade} className="flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-medium group relative cursor-default"
+            style={{ background: bg, borderColor: border, color }}>
+            <span className="font-bold">{grade}</span>
+            <span style={{ color: '#5B6B63' }}>{label.split('— ')[1]}</span>
+            {/* Tooltip */}
+            <div className="absolute top-8 left-0 z-50 w-56 bg-white border border-gray-200 rounded-xl shadow-lg p-3 text-xs leading-relaxed hidden group-hover:block" style={{ color: '#374151' }}>
+              <div className="font-bold mb-1" style={{ color }}>{label}</div>
+              {desc}
+            </div>
+          </div>
+        ))}
+        <span className="text-xs ml-1" style={{ color: '#9CA3AF' }}>hover for details</span>
       </div>
 
       <div className="flex gap-5 mb-6">
@@ -164,7 +186,14 @@ export default function OilExchangePage() {
                       <td className="py-3 font-semibold text-xs" style={{ color: '#1B5E20' }}>{l.listing_code}</td>
                       <td className="py-3 text-xs" style={{ color: '#1F2A24' }}>{l.oil_type}</td>
                       <td className="py-3 text-xs">{l.quantity_liters} L</td>
-                      <td className="py-3"><span className="text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-600">Grade {l.grade}</span></td>
+                      <td className="py-3">
+                        <span className="text-xs px-2 py-1 rounded font-semibold" style={{
+                          color: l.grade === 'A' ? '#1B5E20' : l.grade === 'B' ? '#D97706' : '#DC2626',
+                          background: l.grade === 'A' ? '#F1F8F0' : l.grade === 'B' ? '#FDF3E3' : '#FEF2F2',
+                        }}>
+                          {l.grade === 'A' ? 'A — Premium' : l.grade === 'B' ? 'B — Standard' : 'C — Basic'}
+                        </span>
+                      </td>
                       <td className="py-3 font-semibold text-xs" style={{ color: '#F59E0B' }}>₹{l.ai_price_min}–{l.ai_price_max}/L</td>
                       {isBuyer
                         ? <td className="py-3 text-xs" style={{ color: '#5B6B63' }}>{l.seller_name || '—'}</td>
@@ -260,7 +289,12 @@ export default function OilExchangePage() {
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-gray-500">Grade</span>
-                <span className="font-medium" style={{ color: '#1F2A24' }}>Grade {bidListing.grade}</span>
+                <span className="font-semibold text-xs px-2 py-0.5 rounded" style={{
+                          color: bidListing.grade === 'A' ? '#1B5E20' : bidListing.grade === 'B' ? '#D97706' : '#DC2626',
+                          background: bidListing.grade === 'A' ? '#F1F8F0' : bidListing.grade === 'B' ? '#FDF3E3' : '#FEF2F2',
+                        }}>
+                          {bidListing.grade === 'A' ? 'Grade A — Premium' : bidListing.grade === 'B' ? 'Grade B — Standard' : 'Grade C — Basic'}
+                        </span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-gray-500">AI Price Range</span>
@@ -300,7 +334,7 @@ export default function OilExchangePage() {
             <CartesianGrid strokeDasharray="3 3" stroke="#F0F0F0" vertical={false} />
             <XAxis dataKey="week" axisLine={false} tickLine={false} tick={{ fill: '#5B6B63', fontSize: 12 }} />
             <YAxis axisLine={false} tickLine={false} tick={{ fill: '#5B6B63', fontSize: 12 }} tickFormatter={(v: number) => `${v}L`} />
-            <Tooltip formatter={(v: number) => [`${v} L`, 'Oil']} contentStyle={{ borderRadius: 8, border: '1px solid #E5E7EB' }} />
+            <Tooltip formatter={(v: any) => [`${v} L`, 'Oil']} contentStyle={{ borderRadius: 8, border: '1px solid #E5E7EB' }} />
             <Bar dataKey="oil" fill="#F59E0B" radius={[6, 6, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>

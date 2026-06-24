@@ -21,7 +21,7 @@ export default function LeaderboardPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/api/leaderboard').then(r => r.json()).then(d => { setUsers(d); setLoading(false); });
+    fetch('/api/leaderboard').then(r => r.json()).then(d => { setUsers(d); setLoading(false); }).catch(() => setLoading(false));
   }, []);
 
   const topThree = users.slice(0, 3);

@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   Recycle, Eye, EyeOff, Mail, Lock, User, Building2,
-  Briefcase, Phone, AlertCircle, CheckCircle2, Loader2, Check, X
+  Briefcase, Phone, AlertCircle, CheckCircle2, Loader2, Check, X, FileText
 } from 'lucide-react';
 
 const roles = [
@@ -65,6 +65,7 @@ export default function SignupPage() {
     password: '', confirmPassword: '',
     role: '', institution: 'Symbiosis University of Applied Sciences',
     department: '', city: 'Indore',
+    docType: 'fssai', docName: ''
   });
 
   const set = (k: string, v: string) => { setForm(f => ({ ...f, [k]: v })); setError(''); };
@@ -90,10 +91,25 @@ export default function SignupPage() {
     return true;
   };
 
+  const validateStepUpload = () => {
+    if (!form.docName) { setError('Please upload your registration document.'); return false; }
+    return true;
+  };
+
+  const getFinalStep = () => form.role === 'buyer' ? 4 : 3;
+
   const goNext = () => {
     setError('');
     if (step === 1 && validateStep1()) setStep(2);
-    else if (step === 2 && validateStep2()) setStep(3);
+    else if (step === 2 && validateStep2()) {
+      if (form.role === 'buyer') setStep(3); // Go to upload step
+      else setStep(3); // Wait, if buyer goes to 3 (upload), then non-buyer goes to 3 (password). So password is step 3 for non-buyers, step 4 for buyers.
+      // Wait, let's keep password as step 3, and make upload step 2.5? No, integer is better.
+      // Let's adjust step numbers: if buyer, step 3 is upload, step 4 is password. If not, step 3 is password.
+      if (form.role === 'buyer') setStep(3);
+      else setStep(4);
+    }
+    else if (step === 3 && form.role === 'buyer' && validateStepUpload()) setStep(4);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -114,6 +130,8 @@ export default function SignupPage() {
           institution: form.institution,
           department: form.department,
           phone: form.phone,
+          docType: form.role === 'buyer' ? form.docType : undefined,
+          docName: form.role === 'buyer' ? form.docName : undefined,
         }),
       });
       const data = await res.json();
@@ -157,7 +175,8 @@ export default function SignupPage() {
             {[
               { n: 1, label: 'Personal Details',  desc: 'Your name, email & phone' },
               { n: 2, label: 'Role & Institution', desc: 'How you will use ReLoop' },
-              { n: 3, label: 'Set Password',       desc: 'Secure your account' },
+              ...(form.role === 'buyer' ? [{ n: 3, label: 'Compliance Docs', desc: 'FSSAI or CPCB verification' }] : []),
+              { n: form.role === 'buyer' ? 4 : 3, label: 'Set Password',       desc: 'Secure your account' },
             ].map(({ n, label, desc }) => (
               <div key={n} className={`flex items-center gap-4 transition-opacity ${step >= n ? 'opacity-100' : 'opacity-40'}`}>
                 <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 ${
@@ -204,7 +223,7 @@ export default function SignupPage() {
           </div>
 
           <h1 className="text-2xl font-bold mb-1" style={{ color: '#1F2A24', fontFamily: 'Georgia, serif' }}>
-            {step === 1 ? 'Create your account' : step === 2 ? 'Your role & institution' : 'Set your password'}
+            {step === 1 ? 'Create your account' : step === 2 ? 'Your role & institution' : step === 3 && form.role === 'buyer' ? 'Upload Compliance' : 'Set your password'}
           </h1>
           <p className="text-sm mb-7" style={{ color: '#5B6B63' }}>
             Already have an account?{' '}
@@ -217,7 +236,7 @@ export default function SignupPage() {
             </div>
           )}
 
-          <form onSubmit={step === 3 ? handleSubmit : (e) => { e.preventDefault(); goNext(); }}>
+          <form onSubmit={step === getFinalStep() ? handleSubmit : (e) => { e.preventDefault(); goNext(); }}>
 
             {/* ── STEP 1: Personal Details ── */}
             {step === 1 && (
@@ -313,8 +332,56 @@ export default function SignupPage() {
               </div>
             )}
 
-            {/* ── STEP 3: Password ── */}
-            {step === 3 && (
+            {/* ── STEP 3: Compliance (Buyer Only) ── */}
+            {step === 3 && form.role === 'buyer' && (
+              <div className="space-y-4">
+                <div>
+                  <label className="text-xs font-semibold block mb-1.5" style={{ color: '#5B6B63' }}>DOCUMENT TYPE *</label>
+                  <div className="flex gap-4 p-4 border border-gray-200 rounded-xl">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input type="radio" name="docType" checked={form.docType === 'fssai'} onChange={() => set('docType', 'fssai')} className="accent-green-700" />
+                      <span className="text-sm font-medium" style={{ color: '#1F2A24' }}>FSSAI License</span>
+                    </label>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input type="radio" name="docType" checked={form.docType === 'cpcb'} onChange={() => set('docType', 'cpcb')} className="accent-green-700" />
+                      <span className="text-sm font-medium" style={{ color: '#1F2A24' }}>CPCB Registration</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold block mb-1.5" style={{ color: '#5B6B63' }}>UPLOAD CERTIFICATE *</label>
+                  <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 flex flex-col items-center justify-center text-center hover:bg-gray-50 transition-colors cursor-pointer"
+                       onClick={() => {
+                         const fileNames = ['registration_cert.pdf', 'license_copy_2026.pdf', 'cpcb_auth.png'];
+                         set('docName', fileNames[Math.floor(Math.random() * fileNames.length)]);
+                       }}>
+                    <FileText size={28} className="text-gray-400 mb-3" />
+                    {form.docName ? (
+                      <div className="text-sm font-semibold text-green-700">{form.docName}</div>
+                    ) : (
+                      <>
+                        <div className="text-sm font-medium text-gray-700">Click to upload document</div>
+                        <div className="text-xs text-gray-400 mt-1">Simulated upload (PDF, JPG or PNG)</div>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex gap-3 mt-6">
+                  <button type="button" onClick={() => setStep(2)}
+                    className="flex-1 py-3 rounded-xl text-sm font-semibold border border-gray-200 hover:bg-gray-50" style={{ color: '#5B6B63' }}>
+                    ← Back
+                  </button>
+                  <button type="button" onClick={goNext} className="flex-1 py-3 rounded-xl text-sm font-semibold text-white" style={{ background: '#1B5E20' }}>
+                    Continue →
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* ── FINAL STEP: Password ── */}
+            {step === getFinalStep() && (
               <div className="space-y-4">
                 <div>
                   <label className="text-xs font-semibold block mb-1.5" style={{ color: '#5B6B63' }}>CREATE PASSWORD *</label>
@@ -368,7 +435,7 @@ export default function SignupPage() {
                 </div>
 
                 <div className="flex gap-3">
-                  <button type="button" onClick={() => setStep(2)}
+                  <button type="button" onClick={() => setStep(form.role === 'buyer' ? 3 : 2)}
                     className="flex-1 py-3 rounded-xl text-sm font-semibold border border-gray-200 hover:bg-gray-50" style={{ color: '#5B6B63' }}>
                     ← Back
                   </button>

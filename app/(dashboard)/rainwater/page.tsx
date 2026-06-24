@@ -19,13 +19,21 @@ export default function RainwaterPage() {
   const [runoff,  setRunoff]  = useState(0.85);
 
   useEffect(() => {
-    fetch('/api/rainwater').then(r => r.json()).then(setApiData);
+    fetch('/api/rainwater').then(r => r.json()).then(setApiData).catch(() => {});
   }, []);
 
   const scrollToForecast = () =>
     document.getElementById('forecast-chart')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-  const harvested  = (area * rain * runoff).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+  const rawHarvested = area * rain * runoff;
+  const harvested  = rawHarvested.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+  const tankRec = (Math.ceil((rawHarvested * 0.25) / 1000) * 1000).toLocaleString('en-IN');
+  const flushes = Math.floor(rawHarvested / 6).toLocaleString('en-IN');
+  const landscape = Math.floor(rawHarvested / 10).toLocaleString('en-IN');
+  const cooling = Math.floor(rawHarvested / 15).toLocaleString('en-IN');
+  const floorWash = Math.floor(rawHarvested / 2).toLocaleString('en-IN');
+  const vehicles = Math.floor(rawHarvested / 100).toLocaleString('en-IN');
+
   const buildings  = apiData?.buildings  || [];
   const chartData  = apiData?.rainfall   || [];
   const stats      = apiData?.stats      || {};
@@ -52,7 +60,7 @@ export default function RainwaterPage() {
               <CartesianGrid strokeDasharray="3 3" stroke="#F0F0F0" vertical={false} />
               <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#5B6B63', fontSize: 12 }} />
               <YAxis axisLine={false} tickLine={false} tick={{ fill: '#5B6B63', fontSize: 12 }} tickFormatter={v => `${v}mm`} />
-              <Tooltip formatter={(v: number) => [`${v} mm`, 'Forecast']} contentStyle={{ borderRadius: 8, border: '1px solid #E5E7EB' }} />
+              <Tooltip formatter={(v: any) => [`${v} mm`, 'Forecast']} contentStyle={{ borderRadius: 8, border: '1px solid #E5E7EB' }} />
               <Area type="monotone" dataKey="forecast" stroke="#2196F3" fill="#E8F2FC" strokeWidth={2} />
             </AreaChart>
           </ResponsiveContainer>
@@ -78,9 +86,50 @@ export default function RainwaterPage() {
                 className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 outline-none focus:border-blue-400" />
             </div>
             <div className="rounded-xl p-3" style={{ background: '#E8F2FC' }}>
-              <div className="text-xs mb-1" style={{ color: '#5B6B63' }}>Formula: Area × Rainfall × Runoff</div>
+              <div className="text-xs mb-1" style={{ color: '#5B6B63' }}>Total Water Collected</div>
               <div className="text-xl font-bold transition-all" style={{ color: '#2196F3', fontFamily: 'Georgia, serif' }}>{harvested} L</div>
               <div className="text-xs mt-1" style={{ color: '#5B6B63' }}>Estimated harvestable this month</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* AI RECOMMENDATIONS - FULL WIDTH */}
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
+        <h3 className="font-bold text-base mb-5" style={{ color: '#1F2A24' }}>AI RECOMMENDATIONS: EFFICIENT USAGE & STORAGE</h3>
+        
+        <div className="grid grid-cols-5 gap-5">
+          <div className="p-4 rounded-xl col-span-5 md:col-span-1 border border-green-100" style={{ background: '#F1F8F0' }}>
+            <div className="text-xs font-bold mb-1 uppercase" style={{ color: '#1B5E20' }}>Optimal Tank Size</div>
+            <div className="text-2xl font-bold mb-2" style={{ color: '#1F2A24' }}>{tankRec} <span className="text-sm font-medium">L</span></div>
+            <div className="text-xs text-gray-600">Includes a 25% safety buffer for peak monsoon downpours.</div>
+          </div>
+          
+          <div className="col-span-5 md:col-span-4 grid grid-cols-3 gap-4">
+            <div className="p-4 rounded-xl border border-gray-100 bg-gray-50 flex flex-col justify-center">
+              <div className="text-lg mb-1">🚽</div>
+              <div className="text-xs font-medium text-gray-500 mb-0.5">Toilet Flushing</div>
+              <div className="text-lg font-bold" style={{ color: '#2196F3' }}>{flushes} <span className="text-xs font-medium text-gray-500">uses</span></div>
+            </div>
+            <div className="p-4 rounded-xl border border-gray-100 bg-gray-50 flex flex-col justify-center">
+              <div className="text-lg mb-1">🌱</div>
+              <div className="text-xs font-medium text-gray-500 mb-0.5">Landscaping</div>
+              <div className="text-lg font-bold" style={{ color: '#2196F3' }}>{landscape} <span className="text-xs font-medium text-gray-500">m² coverage</span></div>
+            </div>
+            <div className="p-4 rounded-xl border border-gray-100 bg-gray-50 flex flex-col justify-center">
+              <div className="text-lg mb-1">❄️</div>
+              <div className="text-xs font-medium text-gray-500 mb-0.5">Cooling Towers</div>
+              <div className="text-lg font-bold" style={{ color: '#2196F3' }}>{cooling} <span className="text-xs font-medium text-gray-500">hrs runtime</span></div>
+            </div>
+            <div className="p-4 rounded-xl border border-gray-100 bg-gray-50 flex flex-col justify-center">
+              <div className="text-lg mb-1">🧹</div>
+              <div className="text-xs font-medium text-gray-500 mb-0.5">Floor Washing</div>
+              <div className="text-lg font-bold" style={{ color: '#2196F3' }}>{floorWash} <span className="text-xs font-medium text-gray-500">m² area</span></div>
+            </div>
+            <div className="p-4 rounded-xl border border-gray-100 bg-gray-50 flex flex-col justify-center">
+              <div className="text-lg mb-1">🚌</div>
+              <div className="text-xs font-medium text-gray-500 mb-0.5">Vehicle Washing</div>
+              <div className="text-lg font-bold" style={{ color: '#2196F3' }}>{vehicles} <span className="text-xs font-medium text-gray-500">campus buses</span></div>
             </div>
           </div>
         </div>
@@ -124,7 +173,7 @@ export default function RainwaterPage() {
               <CartesianGrid strokeDasharray="3 3" stroke="#F0F0F0" vertical={false} />
               <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#5B6B63', fontSize: 11 }} />
               <YAxis axisLine={false} tickLine={false} tick={{ fill: '#5B6B63', fontSize: 11 }} tickFormatter={v => `${v}K`} />
-              <Tooltip formatter={(v: number) => [`${v}K L`, 'Harvested']} contentStyle={{ borderRadius: 8 }} />
+              <Tooltip formatter={(v: any) => [`${v}K L`, 'Harvested']} contentStyle={{ borderRadius: 8 }} />
               <Bar dataKey="harvested" fill="#2196F3" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
