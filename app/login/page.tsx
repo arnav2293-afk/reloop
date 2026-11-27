@@ -5,9 +5,10 @@ import Link from 'next/link';
 import { Recycle, Eye, EyeOff, Mail, Lock, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
 
 const demoAccounts = [
-  { label: 'Admin (Shivam)',  email: 'mathurshivv@gmail.com', role: 'Admin' },
-  { label: 'Buyer (Nick)',    email: 'nicksaysv@gmail.com',   role: 'Buyer' },
-  { label: 'Dept Head',       email: 'suraj@symbiosis.edu.in',role: 'Dept Head' },
+  { label: 'Admin',      email: 'admin@symbiosis.edu.in',  role: 'Admin' },
+  { label: 'Buyer',      email: 'buyer@greenfuel.in',      role: 'Buyer' },
+  { label: 'Dept Head',  email: 'suraj@symbiosis.edu.in',  role: 'Dept Head' },
+  { label: 'Recycler',   email: 'recycler@techrecycle.in', role: 'Recycler' },
 ];
 
 // Demo password only for hackathon judging — remove before production
@@ -121,12 +122,12 @@ export default function LoginPage() {
           {/* Demo accounts */}
           <div className="mb-6">
             <p className="text-xs font-medium mb-2" style={{ color: '#5B6B63' }}>Quick demo — click to fill credentials:</p>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               {demoAccounts.map(acc => (
                 <button key={acc.email} onClick={() => fillDemo(acc)} type="button"
                   className="text-xs py-2 px-3 rounded-xl border border-dashed border-gray-300 hover:border-green-600 hover:bg-green-50 transition-colors text-left">
                   <div className="font-semibold" style={{ color: '#1B5E20' }}>{acc.label}</div>
-                  <div style={{ color: '#5B6B63' }}>{acc.role}</div>
+                  <div className="truncate" style={{ color: '#5B6B63' }}>{acc.email}</div>
                 </button>
               ))}
             </div>

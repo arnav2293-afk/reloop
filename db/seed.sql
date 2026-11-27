@@ -4,11 +4,12 @@
 INSERT INTO institutions (name, city, state) VALUES
   ('Symbiosis University of Applied Sciences', 'Indore', 'Madhya Pradesh');
 
--- Users (password: 'password123' hashed)
+-- Users: every demo account signs in with password 'password123' (bcrypt, cost 10)
 INSERT INTO users (name, email, password_hash, role, institution_id, department) VALUES
-  ('Suraj Upadhyay', 'suraj@symbiosis.edu.in', '$2b$10$rJ4Kv8zQ9mL2nP6wX3yKuOQk1vL5Hm8JdN2sT7rY4eC0pW6bA9fGi', 'dept_head', 1, 'Hostel Mess'),
-  ('Admin User', 'admin@symbiosis.edu.in', '$2b$10$rJ4Kv8zQ9mL2nP6wX3yKuOQk1vL5Hm8JdN2sT7rY4eC0pW6bA9fGi', 'admin', 1, 'Administration'),
-  ('GreenFuel Buyer', 'buyer@greenfuel.in', '$2b$10$rJ4Kv8zQ9mL2nP6wX3yKuOQk1vL5Hm8JdN2sT7rY4eC0pW6bA9fGi', 'buyer', NULL, NULL);
+  ('Suraj Upadhyay', 'suraj@symbiosis.edu.in', '$2b$10$vdl99VFgsQvaDZtHWvM38uA3mUYAdewS5aZaRy5kDKhXH2c5rvzMe', 'dept_head', 1, 'Hostel Mess'),
+  ('Admin User', 'admin@symbiosis.edu.in', '$2b$10$vdl99VFgsQvaDZtHWvM38uA3mUYAdewS5aZaRy5kDKhXH2c5rvzMe', 'admin', 1, 'Administration'),
+  ('GreenFuel Buyer', 'buyer@greenfuel.in', '$2b$10$vdl99VFgsQvaDZtHWvM38uA3mUYAdewS5aZaRy5kDKhXH2c5rvzMe', 'buyer', NULL, NULL),
+  ('TechRecycle MP', 'recycler@techrecycle.in', '$2b$10$vdl99VFgsQvaDZtHWvM38uA3mUYAdewS5aZaRy5kDKhXH2c5rvzMe', 'recycler', NULL, NULL);
 
 -- Oil Listings
 INSERT INTO oil_listings (listing_code, user_id, oil_type, quantity_liters, grade, ai_price_min, ai_price_max, status) VALUES
