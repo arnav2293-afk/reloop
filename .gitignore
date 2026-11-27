@@ -50,3 +50,6 @@ backend/dist/
 # logs
 *.log
 logs/
+
+# allow the template of environment variables
+!.env.example
