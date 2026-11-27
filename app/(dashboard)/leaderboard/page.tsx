@@ -4,15 +4,15 @@ import { Trophy, Medal, Star, Droplets, Cpu, Recycle, Loader2 } from 'lucide-rea
 import TopBar from '../../components/TopBar';
 
 const ROLE_META: Record<string, { label: string; color: string; bg: string }> = {
-  admin:     { label: 'Admin',      color: '#1B5E20', bg: '#F1F8F0' },
-  dept_head: { label: 'Dept Head',  color: '#2196F3', bg: '#E8F2FC' },
-  buyer:     { label: 'Buyer',      color: '#F59E0B', bg: '#FDF3E3' },
-  recycler:  { label: 'Recycler',   color: '#7C3AED', bg: '#F3F0FF' },
+  admin:     { label: 'Admin',      color: '#0E6B4E', bg: '#EAF5EF' },
+  dept_head: { label: 'Dept Head',  color: '#1863DC', bg: '#EAF1FD' },
+  buyer:     { label: 'Buyer',      color: '#B45309', bg: '#FCF3E6' },
+  recycler:  { label: 'Recycler',   color: '#0E7490', bg: '#E6F4F7' },
 };
 
 const RANK_ICON = [
-  <Trophy key={1} size={20} style={{ color: '#F59E0B' }} />,
-  <Medal  key={2} size={20} style={{ color: '#9CA3AF' }} />,
+  <Trophy key={1} size={20} style={{ color: '#B45309' }} />,
+  <Medal  key={2} size={20} style={{ color: '#6B7570' }} />,
   <Star   key={3} size={20} style={{ color: '#CD7C2F' }} />,
 ];
 
@@ -35,7 +35,7 @@ export default function LeaderboardPage() {
 
       {loading ? (
         <div className="flex items-center justify-center gap-2 py-20 text-gray-400">
-          <Loader2 size={18} className="animate-spin" /> Loading leaderboard...
+          <Loader2 size={18} className="animate-spin" /> Loading leaderboard…
         </div>
       ) : (
         <>
@@ -52,13 +52,13 @@ export default function LeaderboardPage() {
                     style={{ background: meta.color }}>
                     {u.name.split(' ').map((n: string) => n[0]).join('').slice(0,2).toUpperCase()}
                   </div>
-                  <div className="font-bold text-sm mb-0.5 text-center" style={{ color: '#1F2A24' }}>{u.name}</div>
-                  <div className="text-xs mb-2 text-center" style={{ color: '#5B6B63' }}>{u.department || meta.label}</div>
+                  <div className="font-bold text-sm mb-0.5 text-center" style={{ color: '#17211C' }}>{u.name}</div>
+                  <div className="text-xs mb-2 text-center" style={{ color: '#5E6A65' }}>{u.department || meta.label}</div>
                   <div className={`w-full ${heights[podiumIdx]} rounded-t-2xl flex flex-col items-center justify-end pb-4 shadow-sm`}
-                    style={{ background: rank === 1 ? '#FEF3C7' : rank === 2 ? '#F5F7F5' : '#FDF0E6' }}>
+                    style={{ background: rank === 1 ? '#FCF3E6' : rank === 2 ? '#F7F6F2' : '#FCF3E6' }}>
                     <div className="mb-2">{RANK_ICON[rank - 1]}</div>
-                    <div className="text-2xl font-bold" style={{ color: '#1F2A24' }}>#{rank}</div>
-                    <div className="text-xs font-semibold mt-1" style={{ color: '#5B6B63' }}>
+                    <div className="text-2xl font-bold" style={{ color: '#17211C' }}>#{rank}</div>
+                    <div className="text-xs font-semibold mt-1" style={{ color: '#5E6A65' }}>
                       {u.pickups} pickups
                     </div>
                   </div>
@@ -70,20 +70,20 @@ export default function LeaderboardPage() {
           {/* Full table */}
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-bold text-base" style={{ color: '#1F2A24' }}>ALL CONTRIBUTORS</h3>
+              <h3 className="font-display font-semibold text-[16px]" style={{ color: '#17211C' }}>All contributors</h3>
               {users.length > 5 && (
                 <button onClick={() => setShowAll(v => !v)}
                   className="text-xs font-semibold px-3 py-1.5 rounded-xl border border-gray-200 hover:bg-gray-50 transition-colors"
-                  style={{ color: '#1B5E20' }}>
+                  style={{ color: '#0E6B4E' }}>
                   {showAll ? `Show Top 5` : `Show All (${users.length})`}
                 </button>
               )}
             </div>
-            <table className="w-full text-sm">
+            <div className="-mx-5 overflow-x-auto px-5" data-scroll-x><table className="min-w-[560px] w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-100">
                   {['Rank','User','Role','Pickups','Oil (L)','E-Waste','Revenue (₹)'].map(h => (
-                    <th key={h} className="text-left pb-3 font-medium text-xs" style={{ color: '#5B6B63' }}>{h}</th>
+                    <th key={h} className="text-left pb-3 font-medium text-xs" style={{ color: '#5E6A65' }}>{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -96,7 +96,7 @@ export default function LeaderboardPage() {
                         {i < 3
                           ? <div className="w-7 h-7 flex items-center justify-center">{RANK_ICON[i]}</div>
                           : <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold"
-                              style={{ background: '#F5F7F5', color: '#5B6B63' }}>#{i+1}</div>
+                              style={{ background: '#F7F6F2', color: '#5E6A65' }}>#{i+1}</div>
                         }
                       </td>
                       <td className="py-3">
@@ -106,8 +106,8 @@ export default function LeaderboardPage() {
                             {u.name.split(' ').map((n: string) => n[0]).join('').slice(0,2).toUpperCase()}
                           </div>
                           <div>
-                            <div className="font-semibold text-sm" style={{ color: '#1F2A24' }}>{u.name}</div>
-                            <div className="text-xs" style={{ color: '#9CA3AF' }}>{u.department || '—'}</div>
+                            <div className="font-semibold text-sm" style={{ color: '#17211C' }}>{u.name}</div>
+                            <div className="text-xs" style={{ color: '#6B7570' }}>{u.department || '—'}</div>
                           </div>
                         </div>
                       </td>
@@ -117,32 +117,32 @@ export default function LeaderboardPage() {
                         </span>
                       </td>
                       <td className="py-3">
-                        <div className="flex items-center gap-1.5 font-semibold" style={{ color: '#1B5E20' }}>
+                        <div className="flex items-center gap-1.5 font-semibold" style={{ color: '#0E6B4E' }}>
                           <Recycle size={13} /> {u.pickups}
                         </div>
                       </td>
                       <td className="py-3">
-                        <div className="flex items-center gap-1.5" style={{ color: '#F59E0B' }}>
+                        <div className="flex items-center gap-1.5" style={{ color: '#B45309' }}>
                           <Droplets size={13} /> {Number(u.oil_liters).toFixed(0)}
                         </div>
                       </td>
                       <td className="py-3">
-                        <div className="flex items-center gap-1.5" style={{ color: '#2196F3' }}>
+                        <div className="flex items-center gap-1.5" style={{ color: '#1863DC' }}>
                           <Cpu size={13} /> {u.ewaste_items}
                         </div>
                       </td>
-                      <td className="py-3 font-semibold" style={{ color: '#1B5E20' }}>
+                      <td className="py-3 font-semibold" style={{ color: '#0E6B4E' }}>
                         ₹{Number(u.revenue).toLocaleString('en-IN')}
                       </td>
                     </tr>
                   );
                 })}
               </tbody>
-            </table>
+            </table></div>
             {!showAll && users.length > 5 && (
               <button onClick={() => setShowAll(true)}
                 className="w-full mt-3 py-2 text-xs font-semibold rounded-xl border border-dashed border-gray-200 hover:bg-gray-50 transition-colors"
-                style={{ color: '#5B6B63' }}>
+                style={{ color: '#5E6A65' }}>
                 + {users.length - 5} more contributors — Show All
               </button>
             )}

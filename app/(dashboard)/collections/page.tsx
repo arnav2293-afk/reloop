@@ -137,7 +137,7 @@ export default function CollectionsPage() {
     <div>
       <TopBar title="My Collections" date="June 2026" />
 
-      <div className="flex gap-4 mb-6">
+      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 xl:grid-cols-4 lg:gap-4 mb-6">
         <StatCard label="Total Collections"    value={String(stats.total || 0)}                                      change="All time"   changeType="info" icon={Archive}      color="green" />
         <StatCard label="Oil Collected (Total)" value={`${Number(stats.total_oil || 0).toFixed(0)}`}   unit="L"      change="+12% MoM"  changeType="up"   icon={Droplets}     color="blue"  />
         <StatCard label="E-Waste Pickups"       value={String(stats.total_ewaste_pickups || 0)}                       change="Completed"  changeType="info" icon={Cpu}          color="amber" />
@@ -146,71 +146,71 @@ export default function CollectionsPage() {
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 mb-6">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-bold text-base" style={{ color: '#1F2A24' }}>COLLECTION HISTORY</h3>
+          <h3 className="font-display font-semibold text-[16px]" style={{ color: '#17211C' }}>Collection history</h3>
           <button onClick={() => exportCSV(history)} disabled={loading || history.length === 0}
             className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 font-semibold disabled:opacity-40 transition-opacity"
-            style={{ color: '#5B6B63' }}>
+            style={{ color: '#5E6A65' }}>
             <Download size={12} /> Export CSV
           </button>
         </div>
-        {loading ? <div className="text-sm text-gray-400 text-center py-6">Loading...</div> : (
-          <table className="w-full text-sm">
+        {loading ? <div className="text-sm text-gray-400 text-center py-6">Loading…</div> : (
+          <div className="-mx-5 overflow-x-auto px-5" data-scroll-x><table className="min-w-[560px] w-full text-sm">
             <thead>
               <tr className="border-b border-gray-100">
                 {['Date','Type','Quantity','Revenue','Buyer','Status','Receipt'].map(h => (
-                  <th key={h} className="text-left pb-3 font-medium text-xs" style={{ color: '#5B6B63' }}>{h}</th>
+                  <th key={h} className="text-left pb-3 font-medium text-xs" style={{ color: '#5E6A65' }}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {history.map((h: any) => (
                 <tr key={h.id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
-                  <td className="py-3 text-xs" style={{ color: '#5B6B63' }}>
+                  <td className="py-3 text-xs" style={{ color: '#5E6A65' }}>
                     {new Date(h.scheduled_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </td>
                   <td className="py-3">
                     <span className="flex items-center gap-1.5 text-xs">
-                      {h.pickup_type === 'oil' ? <Droplets size={13} style={{ color: '#F59E0B' }} /> : <Cpu size={13} style={{ color: '#2196F3' }} />}
+                      {h.pickup_type === 'oil' ? <Droplets size={13} style={{ color: '#B45309' }} /> : <Cpu size={13} style={{ color: '#1863DC' }} />}
                       {h.pickup_type === 'oil' ? 'Used Oil' : 'E-Waste'}
                     </span>
                   </td>
-                  <td className="py-3 text-sm" style={{ color: '#1F2A24' }}>{h.quantity || '—'}</td>
-                  <td className="py-3 font-semibold" style={{ color: '#1B5E20' }}>
+                  <td className="py-3 text-sm" style={{ color: '#17211C' }}>{h.quantity || '—'}</td>
+                  <td className="py-3 font-semibold" style={{ color: '#0E6B4E' }}>
                     {h.revenue ? `₹${Number(h.revenue).toLocaleString('en-IN')}` : '—'}
                   </td>
-                  <td className="py-3 text-xs" style={{ color: '#5B6B63' }}>{h.buyer_name || '—'}</td>
+                  <td className="py-3 text-xs" style={{ color: '#5E6A65' }}>{h.buyer_name || '—'}</td>
                   <td className="py-3">
-                    <span className="text-xs font-semibold px-2.5 py-1 rounded-full capitalize" style={{ color: '#1B5E20', background: '#F1F8F0' }}>{h.status}</span>
+                    <span className="text-xs font-semibold px-2.5 py-1 rounded-full capitalize" style={{ color: '#0E6B4E', background: '#EAF5EF' }}>{h.status}</span>
                   </td>
                   <td className="py-3">
                     <button onClick={() => handleDownload(h)} disabled={dlId === h.id}
                       className="flex items-center gap-1 text-xs font-semibold hover:underline disabled:opacity-50"
-                      style={{ color: '#2196F3' }}>
-                      {dlId === h.id ? <><Loader2 size={11} className="animate-spin" /> Preparing...</> : <><Download size={12} /> PDF</>}
+                      style={{ color: '#1863DC' }}>
+                      {dlId === h.id ? <><Loader2 size={11} className="animate-spin" /> Preparing…</> : <><Download size={12} /> PDF</>}
                     </button>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
       </div>
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-        <h3 className="font-bold text-base mb-4" style={{ color: '#1F2A24' }}>REVENUE — OIL vs E-WASTE (2026)</h3>
+        <h3 className="font-display font-semibold text-[16px] mb-4" style={{ color: '#17211C' }}>Revenue — oil vs e-waste (2026)</h3>
         <ResponsiveContainer width="100%" height={200}>
           <BarChart data={chart} barCategoryGap="25%" barGap={4}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#F0F0F0" vertical={false} />
-            <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#5B6B63', fontSize: 12 }} />
-            <YAxis axisLine={false} tickLine={false} tick={{ fill: '#5B6B63', fontSize: 12 }} tickFormatter={(v: number) => `₹${v / 1000}K`} />
-            <Tooltip formatter={(v: any, name: any) => [`₹${Number(v).toLocaleString('en-IN')}`, name === 'oil' ? 'Used Oil' : 'E-Waste']} contentStyle={{ borderRadius: 8, border: '1px solid #E5E7EB' }} />
-            <Bar dataKey="oil"    fill="#F59E0B" radius={[4, 4, 0, 0]} name="oil"    />
-            <Bar dataKey="ewaste" fill="#1B5E20" radius={[4, 4, 0, 0]} name="ewaste" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#ECEAE4" vertical={false} />
+            <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#5E6A65', fontSize: 12 }} />
+            <YAxis axisLine={false} tickLine={false} tick={{ fill: '#5E6A65', fontSize: 12 }} tickFormatter={(v: number) => `₹${v / 1000}K`} />
+            <Tooltip formatter={(v: any, name: any) => [`₹${Number(v).toLocaleString('en-IN')}`, name === 'oil' ? 'Used Oil' : 'E-Waste']} contentStyle={{ borderRadius: 8, border: '1px solid #E2DFD7' }} />
+            <Bar dataKey="oil"    fill="#B45309" radius={[4, 4, 0, 0]} name="oil"    />
+            <Bar dataKey="ewaste" fill="#0E6B4E" radius={[4, 4, 0, 0]} name="ewaste" />
           </BarChart>
         </ResponsiveContainer>
         <div className="flex gap-4 mt-3">
-          <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full" style={{ background: '#F59E0B' }} /><span className="text-xs" style={{ color: '#5B6B63' }}>Used Oil Revenue</span></div>
-          <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full" style={{ background: '#1B5E20' }} /><span className="text-xs" style={{ color: '#5B6B63' }}>E-Waste Revenue</span></div>
+          <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full" style={{ background: '#B45309' }} /><span className="text-xs" style={{ color: '#5E6A65' }}>Used Oil Revenue</span></div>
+          <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full" style={{ background: '#0E6B4E' }} /><span className="text-xs" style={{ color: '#5E6A65' }}>E-Waste Revenue</span></div>
         </div>
       </div>
     </div>

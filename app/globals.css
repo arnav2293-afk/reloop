@@ -1,16 +1,122 @@
 @import "tailwindcss";
 
-:root {
-  --background: #F5F7F5;
-  --foreground: #1F2A24;
+/* ReLoop design system
+   Enterprise-calm: white and stone surfaces, one deep green for the brand,
+   one action green, flat cards with hairline borders. Colours meet WCAG AA
+   for text on white. */
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-jb), ui-monospace, SFMono-Regular, monospace;
+
+  /* warm neutral greys replace Tailwind's cool greys everywhere */
+  --color-gray-50: #faf9f6;
+  --color-gray-100: #efede7;
+  --color-gray-200: #e2dfd7;
+  --color-gray-300: #cfcbc1;
+  --color-gray-400: #8f948c;
+  --color-gray-500: #6b7570;
+  --color-gray-600: #4f5a55;
+  --color-gray-700: #3a4540;
+  --color-gray-800: #26302b;
+  --color-gray-900: #17211c;
+
+  --shadow-sm: 0 1px 2px rgb(23 33 28 / 0.04);
+  --shadow-md: 0 4px 12px -2px rgb(23 33 28 / 0.08);
+  --shadow-lg: 0 12px 28px -6px rgb(23 33 28 / 0.12);
+  --shadow-xl: 0 20px 40px -12px rgb(23 33 28 / 0.18);
+  --shadow-2xl: 0 28px 60px -16px rgb(23 33 28 / 0.28);
 }
 
+:root {
+  --canvas: #f7f6f2;
+  --surface: #ffffff;
+  --stone: #efede7;
+  --hairline: #e2dfd7;
+  --ink: #17211c;
+  --muted: #5e6a65;
+  --subtle: #6b7570;
+
+  --brand-deep: #0b2e25;      /* sidebar, dark bands */
+  --brand-deep-2: #12392f;
+  --brand: #0e6b4e;           /* primary actions, links */
+  --brand-hover: #0b5a41;
+  --brand-wash: #eaf5ef;
+  --brand-line: #bfe3d0;
+  --lime: #b9e769;            /* small highlights on dark */
+
+  --info: #1863dc;
+  --info-wash: #eaf1fd;
+  --warn: #b45309;
+  --warn-wash: #fcf3e6;
+  --danger: #c62828;
+  --danger-wash: #fef2f2;
+  --teal: #0e7490;
+  --teal-wash: #e6f4f7;
+
+  --background: var(--canvas);
+  --foreground: var(--ink);
+}
+
+html {
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: rgb(14 107 78 / 0.12);
+}
+
+a, button, label, input, select, textarea, [role="tab"] { touch-action: manipulation; }
+select { background-color: #fff; color: var(--ink); }
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: 'Inter', 'Calibri', ui-sans-serif, sans-serif;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
 }
 
 h1, h2, h3, h4, h5 {
-  font-family: 'Georgia', 'Cambria', ui-serif, serif;
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+/* numbers line up in tables and stat cards */
+td, .tabular { font-variant-numeric: tabular-nums; }
+
+::selection { background: var(--brand-line); color: var(--ink); }
+
+/* one visible focus ring for every control */
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* buttons step on hover and press on click */
+button:not(:disabled), a[role="button"] {
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .1s ease;
+}
+button:not(:disabled):active { transform: translateY(1px); }
+
+input, select, textarea { font: inherit; }
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: none;
+  border-color: var(--brand) !important;
+  box-shadow: 0 0 0 3px rgb(14 107 78 / 0.15);
+}
+
+.skip-link {
+  position: absolute; left: 12px; top: -48px; z-index: 100;
+  background: var(--ink); color: #fff; padding: 10px 14px; border-radius: 8px; font-size: 14px;
+}
+.skip-link:focus { top: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -28,24 +28,24 @@ function getComplianceStatus(docs: any[], role: string) {
         status: hasEPR || hasEWaste ? 'Compliant' : total === 0 ? 'No Data' : 'Pending',
         detail: hasEPR || hasEWaste ? 'EPR matching certified' : 'No EPR docs found',
         icon: hasEPR || hasEWaste ? CheckCircle2 : AlertCircle,
-        color: hasEPR || hasEWaste ? '#1B5E20' : '#F59E0B',
-        bg:    hasEPR || hasEWaste ? '#F1F8F0'  : '#FDF3E3',
+        color: hasEPR || hasEWaste ? '#0E6B4E' : '#B45309',
+        bg:    hasEPR || hasEWaste ? '#EAF5EF'  : '#FCF3E6',
       },
       {
         name: 'Authorized Recycler License',
         status: hasEWaste ? 'Compliant' : total === 0 ? 'No Data' : 'Pending',
         detail: hasEWaste ? 'Valid CPCB authorization' : 'No recycler license found',
         icon: hasEWaste ? CheckCircle2 : AlertCircle,
-        color: hasEWaste ? '#1B5E20' : '#F59E0B',
-        bg:    hasEWaste ? '#F1F8F0'  : '#FDF3E3',
+        color: hasEWaste ? '#0E6B4E' : '#B45309',
+        bg:    hasEWaste ? '#EAF5EF'  : '#FCF3E6',
       },
       {
         name: 'FSSAI License Validation',
         status: hasFSSAI ? 'Compliant' : total === 0 ? 'No Data' : 'Pending',
         detail: hasFSSAI ? 'Verified for RUCO collection' : 'No FSSAI docs found',
         icon: hasFSSAI ? CheckCircle2 : AlertCircle,
-        color: hasFSSAI ? '#1B5E20' : '#F59E0B',
-        bg:    hasFSSAI ? '#F1F8F0'  : '#FDF3E3',
+        color: hasFSSAI ? '#0E6B4E' : '#B45309',
+        bg:    hasFSSAI ? '#EAF5EF'  : '#FCF3E6',
       }
     );
   } else {
@@ -55,24 +55,24 @@ function getComplianceStatus(docs: any[], role: string) {
         status: hasFSSAI ? 'Compliant' : total === 0 ? 'No Data' : 'Pending',
         detail: hasFSSAI ? 'All oil disposals certified' : 'No FSSAI docs found',
         icon: hasFSSAI ? CheckCircle2 : AlertCircle,
-        color: hasFSSAI ? '#1B5E20' : '#F59E0B',
-        bg:    hasFSSAI ? '#F1F8F0'  : '#FDF3E3',
+        color: hasFSSAI ? '#0E6B4E' : '#B45309',
+        bg:    hasFSSAI ? '#EAF5EF'  : '#FCF3E6',
       },
       {
         name: 'E-Waste Management Rules 2022',
         status: hasEWaste ? 'Compliant' : total === 0 ? 'No Data' : 'Pending',
         detail: hasEWaste ? 'CPCB recyclers verified' : 'No e-waste docs found',
         icon: hasEWaste ? CheckCircle2 : AlertCircle,
-        color: hasEWaste ? '#1B5E20' : '#F59E0B',
-        bg:    hasEWaste ? '#F1F8F0'  : '#FDF3E3',
+        color: hasEWaste ? '#0E6B4E' : '#B45309',
+        bg:    hasEWaste ? '#EAF5EF'  : '#FCF3E6',
       },
       {
         name: 'NAAC Green Campus Metrics',
         status: validCount >= 3 ? 'On Track' : 'Partial',
         detail: `${validCount} of ${Math.max(total, 5)} SDG indicators tracked`,
         icon: validCount >= 3 ? CheckCircle2 : AlertCircle,
-        color: validCount >= 3 ? '#1B5E20' : '#F59E0B',
-        bg:    validCount >= 3 ? '#F1F8F0'  : '#FDF3E3',
+        color: validCount >= 3 ? '#0E6B4E' : '#B45309',
+        bg:    validCount >= 3 ? '#EAF5EF'  : '#FCF3E6',
       }
     );
   }
@@ -82,8 +82,8 @@ function getComplianceStatus(docs: any[], role: string) {
     status: expiringSoon > 0 ? `${expiringSoon} expiring soon` : 'Due Oct',
     detail: expiringSoon > 0 ? 'Review & renew before deadline' : 'Q3 data being collected',
     icon: expiringSoon > 0 ? Clock : AlertCircle,
-    color: expiringSoon > 0 ? '#EF4444' : '#2196F3',
-    bg:    expiringSoon > 0 ? '#FEF2F2' : '#E8F2FC',
+    color: expiringSoon > 0 ? '#D93636' : '#1863DC',
+    bg:    expiringSoon > 0 ? '#FEF2F2' : '#EAF1FD',
   });
 
   return statuses;
@@ -345,7 +345,7 @@ export default function CompliancePage() {
     <div>
       <TopBar title="Compliance Docs" date="June 2026" />
 
-      <div className="flex gap-4 mb-6">
+      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 xl:grid-cols-4 lg:gap-4 mb-6">
         <StatCard label="Certificates Ready"   value={String(stats.valid_count  || 0)} change="This month" changeType="info" icon={FileText}     color="green" />
         <StatCard label="Total Docs Generated" value={String(stats.total_count  || 0)} change="All time"   changeType="info" icon={ShieldCheck}   color="amber" />
         <StatCard label="Compliance Score"     value={docs.length > 0 ? String(Math.round((Number(stats.valid_count||0)/Math.max(Number(stats.total_count||1),1))*100)) : '0'} unit="%" change={docs.length > 0 ? 'Based on docs' : 'No docs yet'} changeType="up" icon={CheckCircle2} color="green" />
@@ -354,19 +354,19 @@ export default function CompliancePage() {
 
       {/* Dynamic compliance status */}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 mb-6">
-        <h3 className="font-bold text-base mb-4" style={{ color: '#1F2A24' }}>COMPLIANCE STATUS</h3>
+        <h3 className="font-display font-semibold text-[16px] mb-4" style={{ color: '#17211C' }}>Compliance status</h3>
         {loading ? (
           <div className="flex items-center justify-center gap-2 py-6 text-gray-400">
-            <Loader2 size={14} className="animate-spin" /> Calculating compliance status...
+            <Loader2 size={14} className="animate-spin" /> Calculating compliance status…
           </div>
         ) : (
-          <div className="grid grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 xl:grid-cols-4 lg:gap-4">
             {complianceStatus.map(({ name, status, detail, icon: Icon, color, bg }) => (
               <div key={name} className="p-4 rounded-xl transition-all" style={{ background: bg }}>
                 <Icon size={20} style={{ color }} className="mb-2" />
-                <div className="text-sm font-semibold mb-1" style={{ color: '#1F2A24' }}>{name}</div>
+                <div className="text-sm font-semibold mb-1" style={{ color: '#17211C' }}>{name}</div>
                 <div className="text-xs font-semibold mb-1" style={{ color }}>{status}</div>
-                <div className="text-xs" style={{ color: '#5B6B63' }}>{detail}</div>
+                <div className="text-xs" style={{ color: '#5E6A65' }}>{detail}</div>
               </div>
             ))}
           </div>
@@ -375,16 +375,16 @@ export default function CompliancePage() {
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-bold text-base" style={{ color: '#1F2A24' }}>CERTIFICATES & DOCUMENTS</h3>
+          <h3 className="font-display font-semibold text-[16px]" style={{ color: '#17211C' }}>Certificates & documents</h3>
           <div className="flex gap-2">
             <button onClick={() => { setShowUpload(true); setUploadDone(false); }}
               className="flex items-center gap-2 text-xs px-4 py-1.5 rounded-lg font-semibold text-white"
-              style={{ background: '#2196F3' }}>
+              style={{ background: '#1863DC' }}>
               <Plus size={13} /> Add Document
             </button>
             <button onClick={() => exportAll(docs, user)} disabled={loading || docs.length === 0}
               className="flex items-center gap-2 text-xs px-4 py-1.5 rounded-lg font-semibold text-white disabled:opacity-50 transition-opacity"
-              style={{ background: '#1B5E20' }}>
+              style={{ background: '#0E6B4E' }}>
               <Download size={13} /> Export All ({docs.length})
             </button>
           </div>
@@ -392,51 +392,51 @@ export default function CompliancePage() {
 
         {loading ? (
           <div className="flex items-center justify-center gap-2 py-8 text-gray-400">
-            <Loader2 size={16} className="animate-spin" /> Loading certificates...
+            <Loader2 size={16} className="animate-spin" /> Loading certificates…
           </div>
         ) : docs.length === 0 ? (
           <div className="text-center py-8 text-gray-400 text-sm">No certificates found. Complete a pickup to generate certificates.</div>
         ) : (
-          <table className="w-full text-sm">
+          <div className="-mx-5 overflow-x-auto px-5" data-scroll-x><table className="min-w-[560px] w-full text-sm">
             <thead>
               <tr className="border-b border-gray-100">
                 {['Doc ID','Certificate Name','Issued','Quantity','Buyer / Recycler','Status','Expires','Action'].map(h => (
-                  <th key={h} className="text-left pb-3 font-medium" style={{ color: '#5B6B63' }}>{h}</th>
+                  <th key={h} className="text-left pb-3 font-medium" style={{ color: '#5E6A65' }}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {docs.map((d: any) => (
                 <tr key={d.doc_code} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
-                  <td className="py-3 font-semibold text-xs" style={{ color: '#1B5E20' }}>{d.doc_code}</td>
-                  <td className="py-3 font-medium" style={{ color: '#1F2A24' }}>{d.doc_name}</td>
-                  <td className="py-3 text-xs" style={{ color: '#5B6B63' }}>
+                  <td className="py-3 font-semibold text-xs" style={{ color: '#0E6B4E' }}>{d.doc_code}</td>
+                  <td className="py-3 font-medium" style={{ color: '#17211C' }}>{d.doc_name}</td>
+                  <td className="py-3 text-xs" style={{ color: '#5E6A65' }}>
                     {new Date(d.issued_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </td>
-                  <td className="py-3 text-xs" style={{ color: '#5B6B63' }}>{d.quantity}</td>
-                  <td className="py-3 text-xs" style={{ color: '#5B6B63' }}>{d.buyer_name}</td>
+                  <td className="py-3 text-xs" style={{ color: '#5E6A65' }}>{d.quantity}</td>
+                  <td className="py-3 text-xs" style={{ color: '#5E6A65' }}>{d.buyer_name}</td>
                   <td className="py-3">
                     <span className="text-xs font-semibold px-2.5 py-1 rounded-full capitalize"
-                      style={{ color: d.status === 'valid' ? '#1B5E20' : '#F59E0B', background: d.status === 'valid' ? '#F1F8F0' : '#FDF3E3' }}>
+                      style={{ color: d.status === 'valid' ? '#0E6B4E' : '#B45309', background: d.status === 'valid' ? '#EAF5EF' : '#FCF3E6' }}>
                       {d.status}
                     </span>
                   </td>
-                  <td className="py-3 text-xs" style={{ color: '#5B6B63' }}>
+                  <td className="py-3 text-xs" style={{ color: '#5E6A65' }}>
                     {d.expires_date ? new Date(d.expires_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
                   </td>
                   <td className="py-3">
                     <button onClick={() => handleDownload(d)} disabled={downloading === d.doc_code}
                       className="flex items-center gap-1 text-xs font-semibold hover:underline disabled:opacity-50 transition-opacity"
-                      style={{ color: '#2196F3' }}>
+                      style={{ color: '#1863DC' }}>
                       {downloading === d.doc_code
-                        ? <><Loader2 size={11} className="animate-spin" /> Preparing...</>
+                        ? <><Loader2 size={11} className="animate-spin" /> Preparing…</>
                         : <><Download size={12} /> Download</>}
                     </button>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
       </div>
 
@@ -446,57 +446,57 @@ export default function CompliancePage() {
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg mx-4 overflow-hidden">
             {uploadDone ? (
               <div className="flex flex-col items-center justify-center py-14 px-8 text-center">
-                <div className="w-16 h-16 rounded-full flex items-center justify-center mb-4" style={{ background: '#F1F8F0' }}>
-                  <CheckCircle2 size={36} style={{ color: '#1B5E20' }} />
+                <div className="w-16 h-16 rounded-full flex items-center justify-center mb-4" style={{ background: '#EAF5EF' }}>
+                  <CheckCircle2 size={36} style={{ color: '#0E6B4E' }} />
                 </div>
-                <div className="text-xl font-bold mb-2" style={{ color: '#1B5E20', fontFamily: 'Georgia, serif' }}>Document Added!</div>
-                <div className="text-sm" style={{ color: '#5B6B63' }}>Your compliance document has been recorded and is now valid.</div>
+                <div className="text-xl font-bold mb-2" style={{ color: '#0E6B4E', fontFamily: 'var(--font-display)' }}>Document Added!</div>
+                <div className="text-sm" style={{ color: '#5E6A65' }}>Your compliance document has been recorded and is now valid.</div>
               </div>
             ) : (
               <>
                 <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
                   <div className="flex items-center gap-2">
-                    <Upload size={18} style={{ color: '#2196F3' }} />
-                    <span className="font-bold text-base" style={{ color: '#1F2A24' }}>Add Compliance Document</span>
+                    <Upload size={18} style={{ color: '#1863DC' }} />
+                    <span className="font-bold text-base" style={{ color: '#17211C' }}>Add Compliance Document</span>
                   </div>
                   <button onClick={() => setShowUpload(false)} className="text-gray-400 hover:text-gray-600"><X size={18} /></button>
                 </div>
                 <form onSubmit={handleUpload} className="p-6 space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div className="col-span-2">
-                      <label className="text-xs font-semibold block mb-1" style={{ color: '#5B6B63' }}>Document Name *</label>
+                      <label className="text-xs font-semibold block mb-1" style={{ color: '#5E6A65' }}>Document Name *</label>
                       <input required value={form.doc_name} onChange={e => setForm(f => ({ ...f, doc_name: e.target.value }))}
                         placeholder="e.g. FSSAI License 2026" className="w-full text-sm border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-400" />
                     </div>
                     <div className="col-span-2">
-                      <label className="text-xs font-semibold block mb-1" style={{ color: '#5B6B63' }}>Document Type *</label>
+                      <label className="text-xs font-semibold block mb-1" style={{ color: '#5E6A65' }}>Document Type *</label>
                       <select required value={form.doc_type} onChange={e => setForm(f => ({ ...f, doc_type: e.target.value }))}
                         className="w-full text-sm border border-gray-200 rounded-xl px-3 py-2.5 bg-white focus:outline-none focus:border-blue-400">
                         {DOC_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
                       </select>
                     </div>
                     <div>
-                      <label className="text-xs font-semibold block mb-1" style={{ color: '#5B6B63' }}>Issue Date</label>
+                      <label className="text-xs font-semibold block mb-1" style={{ color: '#5E6A65' }}>Issue Date</label>
                       <input type="date" value={form.issued_date} onChange={e => setForm(f => ({ ...f, issued_date: e.target.value }))}
                         className="w-full text-sm border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-400" />
                     </div>
                     <div>
-                      <label className="text-xs font-semibold block mb-1" style={{ color: '#5B6B63' }}>Expiry Date</label>
+                      <label className="text-xs font-semibold block mb-1" style={{ color: '#5E6A65' }}>Expiry Date</label>
                       <input type="date" value={form.expires_date} onChange={e => setForm(f => ({ ...f, expires_date: e.target.value }))}
                         className="w-full text-sm border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-400" />
                     </div>
                     <div>
-                      <label className="text-xs font-semibold block mb-1" style={{ color: '#5B6B63' }}>Quantity / Scope</label>
+                      <label className="text-xs font-semibold block mb-1" style={{ color: '#5E6A65' }}>Quantity / Scope</label>
                       <input value={form.quantity} onChange={e => setForm(f => ({ ...f, quantity: e.target.value }))}
                         placeholder="e.g. 500 L" className="w-full text-sm border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-400" />
                     </div>
                     <div>
-                      <label className="text-xs font-semibold block mb-1" style={{ color: '#5B6B63' }}>Verified Party</label>
+                      <label className="text-xs font-semibold block mb-1" style={{ color: '#5E6A65' }}>Verified Party</label>
                       <input value={form.buyer_name} onChange={e => setForm(f => ({ ...f, buyer_name: e.target.value }))}
                         placeholder="e.g. FSSAI / CPCB" className="w-full text-sm border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-400" />
                     </div>
                   </div>
-                  <div className="rounded-xl p-3 text-xs" style={{ background: '#EFF6FF', color: '#3B82F6' }}>
+                  <div className="rounded-xl p-3 text-xs" style={{ background: '#EAF1FD', color: '#1863DC' }}>
                     Document will be saved as <span className="font-semibold">Valid</span> and available for download immediately.
                   </div>
                   <div className="flex gap-3 pt-1">
@@ -506,9 +506,9 @@ export default function CompliancePage() {
                     </button>
                     <button type="submit" disabled={saving}
                       className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white flex items-center justify-center gap-2 disabled:opacity-60"
-                      style={{ background: '#2196F3' }}>
+                      style={{ background: '#1863DC' }}>
                       {saving
-                        ? <><span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" /> Saving...</>
+                        ? <><span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" /> Saving…</>
                         : <><Upload size={14} /> Save Document</>}
                     </button>
                   </div>

@@ -1,121 +1,115 @@
 'use client';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import {
-  Recycle, Eye, EyeOff, Mail, Lock, User, Building2,
-  Briefcase, Phone, AlertCircle, CheckCircle2, Loader2, Check, X, FileText
-} from 'lucide-react';
+import { Eye, EyeOff, AlertCircle, Loader2, Check, X, FileText, ArrowLeft, ArrowRight, Upload } from 'lucide-react';
+import AuthAside from '../components/AuthAside';
+import Logo from '../components/Logo';
 
 const roles = [
-  { value: 'buyer',     label: 'Verified Buyer',    desc: 'Browse & bid on oil/e-waste listings' },
-  { value: 'dept_head', label: 'Resource Seller',   desc: 'List oil & e-waste, manage pickups' },
-  { value: 'recycler',  label: 'Recycler Partner',  desc: 'Handle e-waste collections & pickups' },
+  { value: 'dept_head', label: 'Department head', desc: 'List oil and e-waste, book pickups' },
+  { value: 'buyer',     label: 'Verified buyer',  desc: 'Bid on oil, buy e-waste' },
+  { value: 'recycler',  label: 'Recycler partner', desc: 'Collect and process e-waste' },
 ];
 
-const departments = [
-  'Hostel Mess', 'Mechanical Dept.', 'Computer Lab', 'Admin Block',
-  'Sports Complex', 'Chemistry Lab', 'Canteen', 'Other',
-];
+const departments = ['Hostel Mess', 'Mechanical Dept.', 'Computer Lab', 'Admin Block', 'Sports Complex', 'Chemistry Lab', 'Canteen', 'Other'];
+
+type StepId = 'details' | 'role' | 'docs' | 'password';
+const STEP_TITLE: Record<StepId, string> = {
+  details: 'Create your account',
+  role: 'Your role and institution',
+  docs: 'Verify your business',
+  password: 'Set a password',
+};
+
+const inputCls = 'h-12 w-full rounded-xl border bg-white px-4 text-[15px] outline-none';
+const inputStyle = { borderColor: 'var(--hairline)', backgroundColor: '#fff', color: 'var(--ink)' };
+
+function Field({ id, label, hint, children }: { id: string; label: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-[13.5px] font-medium" style={{ color: 'var(--ink)' }}>
+        {label} {hint && <span className="font-normal" style={{ color: 'var(--subtle)' }}>{hint}</span>}
+      </label>
+      {children}
+    </div>
+  );
+}
 
 function PasswordStrength({ password }: { password: string }) {
   const checks = [
-    { label: 'At least 8 characters', ok: password.length >= 8 },
-    { label: 'Contains a number',     ok: /\d/.test(password) },
-    { label: 'Contains uppercase',    ok: /[A-Z]/.test(password) },
-    { label: 'Contains special char', ok: /[^a-zA-Z0-9]/.test(password) },
+    { label: '8 or more characters', ok: password.length >= 8 },
+    { label: 'A number', ok: /\d/.test(password) },
+    { label: 'An uppercase letter', ok: /[A-Z]/.test(password) },
+    { label: 'A symbol', ok: /[^a-zA-Z0-9]/.test(password) },
   ];
   const score = checks.filter(c => c.ok).length;
-  const colors = ['#DC2626', '#F59E0B', '#F59E0B', '#1B5E20', '#1B5E20'];
-  const labels = ['', 'Weak', 'Fair', 'Good', 'Strong'];
-
+  const tone = score >= 3 ? 'var(--brand)' : score >= 2 ? 'var(--warn)' : 'var(--danger)';
   if (!password) return null;
   return (
-    <div className="mt-2">
-      <div className="flex gap-1 mb-1">
-        {[0,1,2,3].map(i => (
-          <div key={i} className="flex-1 h-1 rounded-full transition-all"
-            style={{ background: i < score ? colors[score] : '#E5E7EB' }} />
+    <div className="mt-2.5">
+      <div className="flex gap-1" aria-hidden>
+        {[0, 1, 2, 3].map(i => (
+          <div key={i} className="h-1 flex-1 rounded-full" style={{ background: i < score ? tone : 'var(--hairline)' }} />
         ))}
       </div>
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-medium" style={{ color: colors[score] }}>{labels[score]}</span>
-      </div>
-      <div className="mt-2 space-y-1">
+      <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1">
         {checks.map(({ label, ok }) => (
-          <div key={label} className="flex items-center gap-1.5 text-xs" style={{ color: ok ? '#1B5E20' : '#9CA3AF' }}>
-            {ok ? <Check size={11} /> : <X size={11} />} {label}
-          </div>
+          <li key={label} className="flex items-center gap-1.5 text-[12.5px]" style={{ color: ok ? 'var(--brand)' : 'var(--subtle)' }}>
+            {ok ? <Check size={12} aria-hidden /> : <X size={12} aria-hidden />}
+            <span>{label}<span className="sr-only">{ok ? ' (met)' : ' (not met)'}</span></span>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }
 
 export default function SignupPage() {
   const router = useRouter();
-  const [step, setStep] = useState(1);
+  const [stepIdx, setStepIdx] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showPwd, setShowPwd] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
 
   const [form, setForm] = useState({
     name: '', email: '', phone: '',
     password: '', confirmPassword: '',
     role: '', institution: 'Symbiosis University of Applied Sciences',
-    department: '', city: 'Indore',
-    docType: 'fssai', docName: ''
+    department: '', docType: 'fssai', docName: '',
   });
+  const set = (k: keyof typeof form, v: string) => { setForm(f => ({ ...f, [k]: v })); setError(''); };
 
-  const set = (k: string, v: string) => { setForm(f => ({ ...f, [k]: v })); setError(''); };
+  const steps: StepId[] = useMemo(
+    () => (form.role === 'buyer' ? ['details', 'role', 'docs', 'password'] : ['details', 'role', 'password']),
+    [form.role],
+  );
+  const step = steps[Math.min(stepIdx, steps.length - 1)];
+  const isLast = stepIdx >= steps.length - 1;
 
-  const validateStep1 = () => {
-    if (!form.name.trim()) { setError('Please enter your full name.'); return false; }
-    if (!form.email.trim()) { setError('Please enter your email.'); return false; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) { setError('Please enter a valid email.'); return false; }
-    if (form.phone && !/^\+?[\d\s-]{10,}$/.test(form.phone)) { setError('Please enter a valid phone number.'); return false; }
-    return true;
-  };
-
-  const validateStep2 = () => {
-    if (!form.role) { setError('Please select your role.'); return false; }
-    if (!form.institution.trim()) { setError('Please enter your institution name.'); return false; }
-    return true;
-  };
-
-  const validateStep3 = () => {
-    if (!form.password) { setError('Please enter a password.'); return false; }
-    if (form.password.length < 8) { setError('Password must be at least 8 characters.'); return false; }
-    if (form.password !== form.confirmPassword) { setError('Passwords do not match.'); return false; }
-    return true;
-  };
-
-  const validateStepUpload = () => {
-    if (!form.docName) { setError('Please upload your registration document.'); return false; }
-    return true;
-  };
-
-  const getFinalStep = () => form.role === 'buyer' ? 4 : 3;
-
-  const goNext = () => {
-    setError('');
-    if (step === 1 && validateStep1()) setStep(2);
-    else if (step === 2 && validateStep2()) {
-      if (form.role === 'buyer') setStep(3); // Go to upload step
-      else setStep(3); // Wait, if buyer goes to 3 (upload), then non-buyer goes to 3 (password). So password is step 3 for non-buyers, step 4 for buyers.
-      // Wait, let's keep password as step 3, and make upload step 2.5? No, integer is better.
-      // Let's adjust step numbers: if buyer, step 3 is upload, step 4 is password. If not, step 3 is password.
-      if (form.role === 'buyer') setStep(3);
-      else setStep(4);
+  const validate = (s: StepId): string => {
+    if (s === 'details') {
+      if (!form.name.trim()) return 'Enter your full name.';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) return 'Enter a valid email address.';
+      if (form.phone && !/^\+?[\d\s-]{10,}$/.test(form.phone)) return 'Enter a valid phone number, or leave it empty.';
     }
-    else if (step === 3 && form.role === 'buyer' && validateStepUpload()) setStep(4);
+    if (s === 'role') {
+      if (!form.role) return 'Choose how you will use ReLoop.';
+      if (!form.institution.trim()) return 'Enter your institution or company name.';
+    }
+    if (s === 'docs' && !form.docName) return 'Attach your FSSAI licence or CPCB registration.';
+    if (s === 'password') {
+      if (form.password.length < 8) return 'Use at least 8 characters for your password.';
+      if (form.password !== form.confirmPassword) return 'The two passwords do not match.';
+    }
+    return '';
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
-    if (!validateStep3()) return;
+    const msg = validate(step);
+    if (msg) { setError(msg); return; }
+    if (!isLast) { setStepIdx(i => i + 1); setError(''); return; }
 
     setLoading(true);
     try {
@@ -123,333 +117,203 @@ export default function SignupPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: form.name,
-          email: form.email,
-          password: form.password,
-          role: form.role,
-          institution: form.institution,
-          department: form.department,
-          phone: form.phone,
+          name: form.name, email: form.email, password: form.password, role: form.role,
+          institution: form.institution, department: form.department, phone: form.phone,
           docType: form.role === 'buyer' ? form.docType : undefined,
           docName: form.role === 'buyer' ? form.docName : undefined,
         }),
       });
       const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || 'Signup failed. Please try again.');
-      } else {
-        localStorage.setItem('reloop_user', JSON.stringify(data.user));
+      if (!res.ok) setError(data.error || 'Sign-up failed. Please try again.');
+      else {
+        try { localStorage.setItem('reloop_user', JSON.stringify(data.user)); } catch {}
         router.push('/dashboard');
       }
     } catch {
-      setError('Network error. Please check your connection.');
+      setError('Network error. Check your connection and try again.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex" style={{ background: '#F5F7F5' }}>
-      {/* Left Panel */}
-      <div className="hidden lg:flex flex-col justify-between w-[420px] p-10 text-white" style={{ background: '#1B5E20' }}>
-        <div>
-          <div className="flex items-center gap-3 mb-12">
-            <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
-              <Recycle size={20} color="white" />
-            </div>
-            <div>
-              <div className="text-xl font-bold" style={{ fontFamily: 'Georgia, serif' }}>ReLoop</div>
-              <div className="text-xs text-white/70">Circular Resource Mgmt</div>
-            </div>
-          </div>
+    <div className="flex min-h-screen" style={{ background: 'var(--canvas)' }}>
+      <AuthAside
+        headline="Set up your campus in under five minutes."
+        lede="No hardware and no setup fee. Department heads list, verified buyers bid, and every pickup leaves an audit trail." />
 
-          <h2 className="text-3xl font-bold mb-4 leading-snug" style={{ fontFamily: 'Georgia, serif' }}>
-            Join the circular<br />economy today.
-          </h2>
-          <p className="text-white/70 text-sm leading-relaxed mb-10">
-            Start converting your campus waste streams into revenue in under 5 minutes. No hardware. No setup cost.
-          </p>
+      <main className="flex flex-1 items-center justify-center px-5 py-10 sm:px-8">
+        <div className="w-full max-w-[440px]">
+          <Link href="/" className="mb-10 inline-flex items-center gap-2.5 rounded-md lg:hidden" aria-label="ReLoop home">
+            <Logo className="h-8 w-8" tone="light" />
+            <span className="font-display text-[19px] font-semibold" style={{ color: 'var(--ink)' }}>ReLoop</span>
+          </Link>
 
-          {/* Steps indicator */}
-          <div className="space-y-4">
-            {[
-              { n: 1, label: 'Personal Details',  desc: 'Your name, email & phone' },
-              { n: 2, label: 'Role & Institution', desc: 'How you will use ReLoop' },
-              ...(form.role === 'buyer' ? [{ n: 3, label: 'Compliance Docs', desc: 'FSSAI or CPCB verification' }] : []),
-              { n: form.role === 'buyer' ? 4 : 3, label: 'Set Password',       desc: 'Secure your account' },
-            ].map(({ n, label, desc }) => (
-              <div key={n} className={`flex items-center gap-4 transition-opacity ${step >= n ? 'opacity-100' : 'opacity-40'}`}>
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 ${
-                  step > n ? 'bg-amber-400 text-white' : step === n ? 'bg-white text-green-900' : 'bg-white/20 text-white'
-                }`}>
-                  {step > n ? <Check size={14} /> : n}
-                </div>
-                <div>
-                  <div className="text-sm font-semibold">{label}</div>
-                  <div className="text-xs text-white/60">{desc}</div>
-                </div>
-              </div>
+          {/* progress */}
+          <ol className="mb-8 flex items-center gap-2" aria-label="Sign-up progress">
+            {steps.map((s, i) => (
+              <li key={s} className="flex flex-1 flex-col gap-1.5">
+                <span className="h-1 rounded-full" style={{ background: i <= stepIdx ? 'var(--brand)' : 'var(--hairline)' }} aria-hidden />
+                <span className="font-mono text-[10.5px] uppercase tracking-[0.1em]" style={{ color: i === stepIdx ? 'var(--ink)' : 'var(--subtle)' }}
+                  aria-current={i === stepIdx ? 'step' : undefined}>
+                  {i + 1}. {s === 'details' ? 'You' : s === 'role' ? 'Role' : s === 'docs' ? 'Verify' : 'Password'}
+                </span>
+              </li>
             ))}
-          </div>
-        </div>
+          </ol>
 
-        <div className="text-white/50 text-xs">Team EcoNova · Symbiosis University of Applied Sciences, Indore</div>
-      </div>
-
-      {/* Right Panel */}
-      <div className="flex-1 flex items-center justify-center p-8">
-        <div className="w-full max-w-md">
-
-          {/* Mobile logo */}
-          <div className="flex items-center gap-2 mb-6 lg:hidden">
-            <div className="w-9 h-9 rounded-full flex items-center justify-center" style={{ background: '#1B5E20' }}>
-              <Recycle size={18} color="white" />
-            </div>
-            <span className="text-xl font-bold" style={{ fontFamily: 'Georgia, serif', color: '#1B5E20' }}>ReLoop</span>
-          </div>
-
-          {/* Mobile steps */}
-          <div className="flex items-center gap-2 mb-6 lg:hidden">
-            {[1,2,3].map(n => (
-              <div key={n} className="flex items-center gap-2">
-                <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
-                  step > n ? 'text-white' : step === n ? 'text-white' : 'text-gray-400 border border-gray-200'
-                }`} style={{ background: step >= n ? '#1B5E20' : 'transparent' }}>
-                  {step > n ? <Check size={12} /> : n}
-                </div>
-                {n < 3 && <div className="flex-1 h-0.5 w-8" style={{ background: step > n ? '#1B5E20' : '#E5E7EB' }} />}
-              </div>
-            ))}
-          </div>
-
-          <h1 className="text-2xl font-bold mb-1" style={{ color: '#1F2A24', fontFamily: 'Georgia, serif' }}>
-            {step === 1 ? 'Create your account' : step === 2 ? 'Your role & institution' : step === 3 && form.role === 'buyer' ? 'Upload Compliance' : 'Set your password'}
-          </h1>
-          <p className="text-sm mb-7" style={{ color: '#5B6B63' }}>
+          <h1 className="font-display text-[30px] font-semibold leading-tight tracking-tight" style={{ color: 'var(--ink)' }}>{STEP_TITLE[step]}</h1>
+          <p className="mt-2 text-[14.5px]" style={{ color: 'var(--muted)' }}>
             Already have an account?{' '}
-            <Link href="/login" className="font-semibold hover:underline" style={{ color: '#1B5E20' }}>Sign in</Link>
+            <Link href="/login" className="font-medium underline-offset-4 hover:underline" style={{ color: 'var(--brand)' }}>Sign in</Link>
           </p>
 
-          {error && (
-            <div className="flex items-center gap-2 mb-4 p-3 rounded-xl text-sm" style={{ background: '#FEF2F2', color: '#DC2626' }}>
-              <AlertCircle size={16} className="flex-shrink-0" /> {error}
-            </div>
-          )}
-
-          <form onSubmit={step === getFinalStep() ? handleSubmit : (e) => { e.preventDefault(); goNext(); }}>
-
-            {/* ── STEP 1: Personal Details ── */}
-            {step === 1 && (
-              <div className="space-y-4">
-                <div>
-                  <label className="text-xs font-semibold block mb-1.5" style={{ color: '#5B6B63' }}>FULL NAME *</label>
-                  <div className="relative">
-                    <User size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: '#9CA3AF' }} />
-                    <input value={form.name} onChange={e => set('name', e.target.value)}
-                      placeholder="e.g. Suraj Upadhyay"
-                      className="w-full pl-10 pr-4 py-3 text-sm border border-gray-200 rounded-xl outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100 transition-all" />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold block mb-1.5" style={{ color: '#5B6B63' }}>EMAIL ADDRESS *</label>
-                  <div className="relative">
-                    <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: '#9CA3AF' }} />
-                    <input type="email" value={form.email} onChange={e => set('email', e.target.value)}
-                      placeholder="you@institution.edu.in"
-                      className="w-full pl-10 pr-4 py-3 text-sm border border-gray-200 rounded-xl outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100 transition-all" />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold block mb-1.5" style={{ color: '#5B6B63' }}>PHONE NUMBER <span className="font-normal text-gray-400">(optional)</span></label>
-                  <div className="relative">
-                    <Phone size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: '#9CA3AF' }} />
-                    <input type="tel" value={form.phone} onChange={e => set('phone', e.target.value)}
-                      placeholder="+91 98765 43210"
-                      className="w-full pl-10 pr-4 py-3 text-sm border border-gray-200 rounded-xl outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100 transition-all" />
-                  </div>
-                </div>
-
-                <button type="submit"
-                  className="w-full py-3 rounded-xl text-sm font-semibold text-white" style={{ background: '#1B5E20' }}>
-                  Continue →
-                </button>
-              </div>
+          <form onSubmit={onSubmit} className="mt-8 space-y-5" noValidate>
+            {step === 'details' && (
+              <>
+                <Field id="name" label="Full name">
+                  <input id="name" autoComplete="name" value={form.name} onChange={e => set('name', e.target.value)} className={inputCls} style={inputStyle} />
+                </Field>
+                <Field id="email" label="Work email">
+                  <input id="email" type="email" autoComplete="email" inputMode="email" spellCheck={false}
+                    value={form.email} onChange={e => set('email', e.target.value)} placeholder="you@institution.edu.in" className={inputCls} style={inputStyle} />
+                </Field>
+                <Field id="phone" label="Phone" hint="(optional)">
+                  <input id="phone" type="tel" autoComplete="tel" inputMode="tel" value={form.phone} onChange={e => set('phone', e.target.value)} className={inputCls} style={inputStyle} />
+                </Field>
+              </>
             )}
 
-            {/* ── STEP 2: Role & Institution ── */}
-            {step === 2 && (
-              <div className="space-y-4">
-                <div>
-                  <label className="text-xs font-semibold block mb-2" style={{ color: '#5B6B63' }}>SELECT YOUR ROLE *</label>
-                  <div className="grid grid-cols-2 gap-2">
-                    {roles.map(r => (
-                      <button key={r.value} type="button" onClick={() => set('role', r.value)}
-                        className={`p-3 rounded-xl border text-left transition-all ${
-                          form.role === r.value
-                            ? 'border-green-700 bg-green-50'
-                            : 'border-gray-200 hover:border-green-300 hover:bg-gray-50'
-                        }`}>
-                        <div className="text-sm font-semibold" style={{ color: form.role === r.value ? '#1B5E20' : '#1F2A24' }}>{r.label}</div>
-                        <div className="text-xs mt-0.5" style={{ color: '#5B6B63' }}>{r.desc}</div>
-                      </button>
-                    ))}
+            {step === 'role' && (
+              <>
+                <fieldset>
+                  <legend className="mb-2 text-[13.5px] font-medium" style={{ color: 'var(--ink)' }}>How will you use ReLoop?</legend>
+                  <div className="grid gap-2">
+                    {roles.map(r => {
+                      const on = form.role === r.value;
+                      return (
+                        <label key={r.value}
+                          className="flex cursor-pointer items-center gap-3 rounded-xl border bg-white px-4 py-3 hover:bg-gray-50"
+                          style={{ borderColor: on ? 'var(--brand)' : 'var(--hairline)', boxShadow: on ? '0 0 0 3px rgb(14 107 78 / 0.12)' : undefined }}>
+                          <input type="radio" name="role" value={r.value} checked={on} onChange={() => set('role', r.value)} className="h-4 w-4 accent-[var(--brand)]" />
+                          <span>
+                            <span className="block text-[14.5px] font-medium" style={{ color: 'var(--ink)' }}>{r.label}</span>
+                            <span className="block text-[13px]" style={{ color: 'var(--muted)' }}>{r.desc}</span>
+                          </span>
+                        </label>
+                      );
+                    })}
                   </div>
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold block mb-1.5" style={{ color: '#5B6B63' }}>INSTITUTION NAME *</label>
-                  <div className="relative">
-                    <Building2 size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: '#9CA3AF' }} />
-                    <input value={form.institution} onChange={e => set('institution', e.target.value)}
-                      placeholder="e.g. Symbiosis University"
-                      className="w-full pl-10 pr-4 py-3 text-sm border border-gray-200 rounded-xl outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100 transition-all" />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold block mb-1.5" style={{ color: '#5B6B63' }}>DEPARTMENT <span className="font-normal text-gray-400">(optional)</span></label>
-                  <div className="relative">
-                    <Briefcase size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: '#9CA3AF' }} />
-                    <select value={form.department} onChange={e => set('department', e.target.value)}
-                      className="w-full pl-10 pr-4 py-3 text-sm border border-gray-200 rounded-xl outline-none focus:border-green-700 bg-white appearance-none">
-                      <option value="">Select department</option>
+                </fieldset>
+                <Field id="institution" label="Institution or company">
+                  <input id="institution" autoComplete="organization" value={form.institution} onChange={e => set('institution', e.target.value)} className={inputCls} style={inputStyle} />
+                </Field>
+                {form.role === 'dept_head' && (
+                  <Field id="department" label="Department" hint="(optional)">
+                    <select id="department" value={form.department} onChange={e => set('department', e.target.value)} className={inputCls} style={inputStyle}>
+                      <option value="">Choose a department</option>
                       {departments.map(d => <option key={d} value={d}>{d}</option>)}
                     </select>
-                  </div>
-                </div>
-
-                <div className="flex gap-3">
-                  <button type="button" onClick={() => setStep(1)}
-                    className="flex-1 py-3 rounded-xl text-sm font-semibold border border-gray-200 hover:bg-gray-50" style={{ color: '#5B6B63' }}>
-                    ← Back
-                  </button>
-                  <button type="submit" className="flex-1 py-3 rounded-xl text-sm font-semibold text-white" style={{ background: '#1B5E20' }}>
-                    Continue →
-                  </button>
-                </div>
-              </div>
+                  </Field>
+                )}
+              </>
             )}
 
-            {/* ── STEP 3: Compliance (Buyer Only) ── */}
-            {step === 3 && form.role === 'buyer' && (
-              <div className="space-y-4">
-                <div>
-                  <label className="text-xs font-semibold block mb-1.5" style={{ color: '#5B6B63' }}>DOCUMENT TYPE *</label>
-                  <div className="flex gap-4 p-4 border border-gray-200 rounded-xl">
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input type="radio" name="docType" checked={form.docType === 'fssai'} onChange={() => set('docType', 'fssai')} className="accent-green-700" />
-                      <span className="text-sm font-medium" style={{ color: '#1F2A24' }}>FSSAI License</span>
-                    </label>
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input type="radio" name="docType" checked={form.docType === 'cpcb'} onChange={() => set('docType', 'cpcb')} className="accent-green-700" />
-                      <span className="text-sm font-medium" style={{ color: '#1F2A24' }}>CPCB Registration</span>
-                    </label>
+            {step === 'docs' && (
+              <>
+                <fieldset>
+                  <legend className="mb-2 text-[13.5px] font-medium" style={{ color: 'var(--ink)' }}>Document type</legend>
+                  <div className="grid grid-cols-2 gap-2">
+                    {[['fssai', 'FSSAI licence'], ['cpcb', 'CPCB registration']].map(([v, l]) => (
+                      <label key={v} className="flex cursor-pointer items-center gap-2.5 rounded-xl border bg-white px-4 py-3"
+                        style={{ borderColor: form.docType === v ? 'var(--brand)' : 'var(--hairline)' }}>
+                        <input type="radio" name="docType" checked={form.docType === v} onChange={() => set('docType', v)} className="h-4 w-4 accent-[var(--brand)]" />
+                        <span className="text-[14px] font-medium" style={{ color: 'var(--ink)' }}>{l}</span>
+                      </label>
+                    ))}
                   </div>
-                </div>
-
+                </fieldset>
                 <div>
-                  <label className="text-xs font-semibold block mb-1.5" style={{ color: '#5B6B63' }}>UPLOAD CERTIFICATE *</label>
-                  <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 flex flex-col items-center justify-center text-center hover:bg-gray-50 transition-colors cursor-pointer"
-                       onClick={() => {
-                         const fileNames = ['registration_cert.pdf', 'license_copy_2026.pdf', 'cpcb_auth.png'];
-                         set('docName', fileNames[Math.floor(Math.random() * fileNames.length)]);
-                       }}>
-                    <FileText size={28} className="text-gray-400 mb-3" />
+                  <span className="mb-1.5 block text-[13.5px] font-medium" style={{ color: 'var(--ink)' }}>Certificate</span>
+                  <label htmlFor="doc" className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed bg-white px-6 py-8 text-center hover:bg-gray-50"
+                    style={{ borderColor: 'var(--hairline)' }}>
                     {form.docName ? (
-                      <div className="text-sm font-semibold text-green-700">{form.docName}</div>
+                      <><FileText size={24} style={{ color: 'var(--brand)' }} aria-hidden />
+                        <span className="mt-2 max-w-full truncate text-[14px] font-medium" style={{ color: 'var(--brand)' }}>{form.docName}</span>
+                        <span className="mt-1 text-[12.5px]" style={{ color: 'var(--muted)' }}>Choose a different file</span></>
                     ) : (
-                      <>
-                        <div className="text-sm font-medium text-gray-700">Click to upload document</div>
-                        <div className="text-xs text-gray-400 mt-1">Simulated upload (PDF, JPG or PNG)</div>
-                      </>
+                      <><Upload size={24} style={{ color: 'var(--subtle)' }} aria-hidden />
+                        <span className="mt-2 text-[14px] font-medium" style={{ color: 'var(--ink)' }}>Choose a PDF, JPG or PNG</span>
+                        <span className="mt-1 text-[12.5px]" style={{ color: 'var(--muted)' }}>We check it before your first trade</span></>
                     )}
-                  </div>
+                  </label>
+                  <input id="doc" type="file" accept=".pdf,.jpg,.jpeg,.png" className="sr-only"
+                    onChange={e => set('docName', e.target.files?.[0]?.name ?? '')} />
                 </div>
-
-                <div className="flex gap-3 mt-6">
-                  <button type="button" onClick={() => setStep(2)}
-                    className="flex-1 py-3 rounded-xl text-sm font-semibold border border-gray-200 hover:bg-gray-50" style={{ color: '#5B6B63' }}>
-                    ← Back
-                  </button>
-                  <button type="button" onClick={goNext} className="flex-1 py-3 rounded-xl text-sm font-semibold text-white" style={{ background: '#1B5E20' }}>
-                    Continue →
-                  </button>
-                </div>
-              </div>
+              </>
             )}
 
-            {/* ── FINAL STEP: Password ── */}
-            {step === getFinalStep() && (
-              <div className="space-y-4">
-                <div>
-                  <label className="text-xs font-semibold block mb-1.5" style={{ color: '#5B6B63' }}>CREATE PASSWORD *</label>
+            {step === 'password' && (
+              <>
+                <Field id="password" label="Password">
                   <div className="relative">
-                    <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: '#9CA3AF' }} />
-                    <input type={showPwd ? 'text' : 'password'} value={form.password} onChange={e => set('password', e.target.value)}
-                      placeholder="Min. 8 characters"
-                      className="w-full pl-10 pr-11 py-3 text-sm border border-gray-200 rounded-xl outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100 transition-all" />
-                    <button type="button" onClick={() => setShowPwd(v => !v)}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2" style={{ color: '#9CA3AF' }}>
-                      {showPwd ? <EyeOff size={16} /> : <Eye size={16} />}
+                    <input id="password" type={showPwd ? 'text' : 'password'} autoComplete="new-password"
+                      value={form.password} onChange={e => set('password', e.target.value)} className={`${inputCls} pr-12`} style={inputStyle} />
+                    <button type="button" onClick={() => setShowPwd(v => !v)} aria-label={showPwd ? 'Hide passwords' : 'Show passwords'} aria-pressed={showPwd}
+                      className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg hover:bg-gray-50" style={{ color: 'var(--subtle)' }}>
+                      {showPwd ? <EyeOff size={17} /> : <Eye size={17} />}
                     </button>
                   </div>
                   <PasswordStrength password={form.password} />
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold block mb-1.5" style={{ color: '#5B6B63' }}>CONFIRM PASSWORD *</label>
-                  <div className="relative">
-                    <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: '#9CA3AF' }} />
-                    <input type={showConfirm ? 'text' : 'password'} value={form.confirmPassword} onChange={e => set('confirmPassword', e.target.value)}
-                      placeholder="Re-enter password"
-                      className={`w-full pl-10 pr-11 py-3 text-sm border rounded-xl outline-none focus:ring-2 transition-all ${
-                        form.confirmPassword && form.password !== form.confirmPassword
-                          ? 'border-red-300 focus:border-red-400 focus:ring-red-100'
-                          : form.confirmPassword && form.password === form.confirmPassword
-                          ? 'border-green-400 focus:border-green-600 focus:ring-green-100'
-                          : 'border-gray-200 focus:border-green-700 focus:ring-green-100'
-                      }`} />
-                    <button type="button" onClick={() => setShowConfirm(v => !v)}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2" style={{ color: '#9CA3AF' }}>
-                      {showConfirm ? <EyeOff size={16} /> : <Eye size={16} />}
-                    </button>
-                    {form.confirmPassword && form.password === form.confirmPassword && (
-                      <CheckCircle2 size={16} className="absolute right-9 top-1/2 -translate-y-1/2" style={{ color: '#1B5E20' }} />
-                    )}
-                  </div>
-                  {form.confirmPassword && form.password !== form.confirmPassword && (
-                    <p className="text-xs mt-1" style={{ color: '#DC2626' }}>Passwords do not match</p>
-                  )}
-                </div>
-
-                {/* Summary */}
-                <div className="p-4 rounded-xl text-sm space-y-1" style={{ background: '#F1F8F0' }}>
-                  <div className="font-semibold mb-2" style={{ color: '#1B5E20' }}>Account Summary</div>
-                  <div style={{ color: '#5B6B63' }}><span className="font-medium text-gray-700">Name:</span> {form.name}</div>
-                  <div style={{ color: '#5B6B63' }}><span className="font-medium text-gray-700">Email:</span> {form.email}</div>
-                  <div style={{ color: '#5B6B63' }}><span className="font-medium text-gray-700">Role:</span> {roles.find(r => r.value === form.role)?.label}</div>
-                  <div style={{ color: '#5B6B63' }}><span className="font-medium text-gray-700">Institution:</span> {form.institution}</div>
-                  {form.department && <div style={{ color: '#5B6B63' }}><span className="font-medium text-gray-700">Dept:</span> {form.department}</div>}
-                </div>
-
-                <div className="flex gap-3">
-                  <button type="button" onClick={() => setStep(form.role === 'buyer' ? 3 : 2)}
-                    className="flex-1 py-3 rounded-xl text-sm font-semibold border border-gray-200 hover:bg-gray-50" style={{ color: '#5B6B63' }}>
-                    ← Back
-                  </button>
-                  <button type="submit" disabled={loading}
-                    className="flex-1 py-3 rounded-xl text-sm font-semibold text-white flex items-center justify-center gap-2 disabled:opacity-70"
-                    style={{ background: '#1B5E20' }}>
-                    {loading ? <><Loader2 size={16} className="animate-spin" /> Creating...</> : 'Create Account'}
-                  </button>
-                </div>
-              </div>
+                </Field>
+                <Field id="confirm" label="Confirm password">
+                  <input id="confirm" type={showPwd ? 'text' : 'password'} autoComplete="new-password"
+                    value={form.confirmPassword} onChange={e => set('confirmPassword', e.target.value)}
+                    aria-invalid={!!form.confirmPassword && form.password !== form.confirmPassword} aria-describedby="confirm-msg"
+                    className={inputCls} style={{ borderColor: form.confirmPassword && form.password !== form.confirmPassword ? 'var(--danger)' : 'var(--hairline)' }} />
+                  <p id="confirm-msg" className="mt-1.5 min-h-[18px] text-[12.5px]"
+                    style={{ color: form.password === form.confirmPassword ? 'var(--brand)' : 'var(--danger)' }}>
+                    {form.confirmPassword ? (form.password === form.confirmPassword ? 'Passwords match' : 'Passwords do not match') : ''}
+                  </p>
+                </Field>
+                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 rounded-xl border bg-white p-4 text-[13.5px]" style={{ borderColor: 'var(--hairline)' }}>
+                  {[['Name', form.name], ['Email', form.email], ['Role', roles.find(r => r.value === form.role)?.label ?? ''], ['Institution', form.institution],
+                    ...(form.department ? [['Department', form.department]] : [])].map(([k, v]) => (
+                    <div key={k} className="contents">
+                      <dt style={{ color: 'var(--muted)' }}>{k}</dt>
+                      <dd className="truncate" style={{ color: 'var(--ink)' }}>{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </>
             )}
+
+            <div aria-live="polite">
+              {error && (
+                <div role="alert" className="flex items-start gap-2 rounded-xl px-3.5 py-3 text-[14px]" style={{ background: 'var(--danger-wash)', color: 'var(--danger)' }}>
+                  <AlertCircle size={16} className="mt-0.5 flex-shrink-0" aria-hidden /> {error}
+                </div>
+              )}
+            </div>
+
+            <div className="flex gap-3">
+              {stepIdx > 0 && (
+                <button type="button" onClick={() => { setStepIdx(i => i - 1); setError(''); }}
+                  className="flex h-12 items-center justify-center gap-1.5 rounded-xl border bg-white px-5 text-[15px] font-medium hover:bg-gray-50"
+                  style={{ borderColor: 'var(--hairline)', color: 'var(--ink)' }}>
+                  <ArrowLeft size={16} aria-hidden /> Back
+                </button>
+              )}
+              <button type="submit" disabled={loading}
+                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl text-[15px] font-medium text-white hover:brightness-110 disabled:opacity-70"
+                style={{ background: 'var(--brand)' }}>
+                {loading ? <><Loader2 size={16} className="animate-spin" aria-hidden /> Creating account…</>
+                  : isLast ? 'Create account' : <>Continue <ArrowRight size={16} aria-hidden /></>}
+              </button>
+            </div>
           </form>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

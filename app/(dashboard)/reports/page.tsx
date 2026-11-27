@@ -238,45 +238,45 @@ export default function ReportsPage() {
     <div>
       <TopBar title="Reports & Impact" date="June 2026" />
 
-      <div className="flex gap-4 mb-6">
+      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 xl:grid-cols-4 lg:gap-4 mb-6">
         <StatCard label="CO2 Saved (YTD)"       value={`${Number(totals.total_co2||0).toFixed(1)}`}                             unit="T"    change="+2.4T MoM"      changeType="up"   icon={Leaf}     color="green" />
         <StatCard label="Water Conserved (YTD)"  value={`${(Number(totals.total_water||0)/1000).toFixed(1)}`}                    unit="K L"  change="+9.2K MoM"      changeType="up"   icon={Droplets} color="blue"  />
         <StatCard label="Total Revenue (YTD)"    value={`₹${Number(totals.total_revenue||0).toLocaleString('en-IN')}`}            change="+22% vs target" changeType="up"   icon={BarChart2} color="amber" />
         <StatCard label="Items Diverted"         value={`${Number(totals.total_items||0).toFixed(0)}`}                           change="All time"       changeType="info" icon={Recycle}  color="green" />
       </div>
 
-      <div className="flex gap-5 mb-6">
+      <div className="flex flex-col gap-5 lg:flex-row mb-6">
         <div className="flex-1 bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-          <h3 className="font-bold text-base mb-4" style={{ color: '#1F2A24' }}>REVENUE — 2026</h3>
-          {loading ? <div className="text-sm text-gray-400 text-center py-10">Loading...</div> : (
+          <h3 className="font-display font-semibold text-[16px] mb-4" style={{ color: '#17211C' }}>Revenue — 2026</h3>
+          {loading ? <div className="text-sm text-gray-400 text-center py-10">Loading…</div> : (
             <ResponsiveContainer width="100%" height={200}>
               <BarChart data={monthly} barCategoryGap="25%">
-                <CartesianGrid strokeDasharray="3 3" stroke="#F0F0F0" vertical={false} />
-                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#5B6B63', fontSize: 12 }} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#5B6B63', fontSize: 12 }} tickFormatter={(v: number) => `₹${v/1000}K`} />
-                <Tooltip formatter={(v: any) => [`₹${Number(v).toLocaleString('en-IN')}`, 'Revenue']} contentStyle={{ borderRadius: 8, border: '1px solid #E5E7EB' }} />
-                <Bar dataKey="revenue" fill="#1B5E20" radius={[6,6,0,0]} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#ECEAE4" vertical={false} />
+                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#5E6A65', fontSize: 12 }} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#5E6A65', fontSize: 12 }} tickFormatter={(v: number) => `₹${v/1000}K`} />
+                <Tooltip formatter={(v: any) => [`₹${Number(v).toLocaleString('en-IN')}`, 'Revenue']} contentStyle={{ borderRadius: 8, border: '1px solid #E2DFD7' }} />
+                <Bar dataKey="revenue" fill="#0E6B4E" radius={[6,6,0,0]} />
               </BarChart>
             </ResponsiveContainer>
           )}
         </div>
 
-        <div className="w-72 bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-          <h3 className="font-bold text-sm mb-4" style={{ color: '#1F2A24' }}>SDG ALIGNMENT SCORES</h3>
+        <div className="w-full lg:w-72 lg:flex-shrink-0 bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+          <h3 className="font-display font-semibold text-[16px] mb-4" style={{ color: '#17211C' }}>SDG alignment scores</h3>
           <ResponsiveContainer width="100%" height={200}>
             <RadarChart data={sdgData}>
               <PolarGrid />
-              <PolarAngleAxis dataKey="sdg" tick={{ fill: '#5B6B63', fontSize: 11 }} />
-              <Radar dataKey="score" stroke="#1B5E20" fill="#1B5E20" fillOpacity={0.2} />
+              <PolarAngleAxis dataKey="sdg" tick={{ fill: '#5E6A65', fontSize: 11 }} />
+              <Radar dataKey="score" stroke="#0E6B4E" fill="#0E6B4E" fillOpacity={0.2} />
             </RadarChart>
           </ResponsiveContainer>
         </div>
       </div>
 
-      <div className="flex gap-5">
+      <div className="flex flex-col gap-5 lg:flex-row">
         <div className="flex-1 bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-          <h3 className="font-bold text-base mb-4" style={{ color: '#1F2A24' }}>TOP DIVERTING DEPARTMENTS</h3>
-          {loading ? <div className="text-sm text-gray-400 text-center py-6">Loading...</div> : (
+          <h3 className="font-display font-semibold text-[16px] mb-4" style={{ color: '#17211C' }}>Top diverting departments</h3>
+          {loading ? <div className="text-sm text-gray-400 text-center py-6">Loading…</div> : (
             <div className="space-y-4">
               {depts.map((d: any, i: number) => {
                 const total = Number(d.oil) * 30 + Number(d.ewaste) * 5000;
@@ -284,11 +284,11 @@ export default function ReportsPage() {
                 return (
                   <div key={i}>
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-sm font-medium" style={{ color: '#1F2A24' }}>{d.department || 'Unknown'}</span>
-                      <span className="text-xs" style={{ color: '#5B6B63' }}>{Number(d.oil).toFixed(0)}L oil · {d.ewaste} items</span>
+                      <span className="text-sm font-medium" style={{ color: '#17211C' }}>{d.department || 'Unknown'}</span>
+                      <span className="text-xs" style={{ color: '#5E6A65' }}>{Number(d.oil).toFixed(0)}L oil · {d.ewaste} items</span>
                     </div>
                     <div className="w-full h-2 rounded-full bg-gray-100">
-                      <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: '#1B5E20' }} />
+                      <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: '#0E6B4E' }} />
                     </div>
                   </div>
                 );
@@ -297,20 +297,20 @@ export default function ReportsPage() {
           )}
         </div>
 
-        <div className="w-72 bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-          <h3 className="font-bold text-sm mb-4" style={{ color: '#1F2A24' }}>EXPORT REPORTS</h3>
+        <div className="w-full lg:w-72 lg:flex-shrink-0 bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+          <h3 className="font-display font-semibold text-[16px] mb-4" style={{ color: '#17211C' }}>Export reports</h3>
           <div className="space-y-3">
             {exports.map(({ key, label, desc, format, fn }) => (
               <button key={key} onClick={() => handleExport(key, fn)}
                 disabled={loading || dlKey === key}
                 className="w-full flex items-center justify-between p-3.5 rounded-xl border border-gray-100 hover:bg-gray-50 text-left transition-colors disabled:opacity-60">
                 <div>
-                  <div className="text-sm font-semibold" style={{ color: '#1F2A24' }}>{label}</div>
-                  <div className="text-xs" style={{ color: '#5B6B63' }}>{desc}</div>
+                  <div className="text-sm font-semibold" style={{ color: '#17211C' }}>{label}</div>
+                  <div className="text-xs" style={{ color: '#5E6A65' }}>{desc}</div>
                 </div>
-                <div className="flex items-center gap-1.5 text-xs font-semibold flex-shrink-0 ml-3" style={{ color: '#2196F3' }}>
+                <div className="flex items-center gap-1.5 text-xs font-semibold flex-shrink-0 ml-3" style={{ color: '#1863DC' }}>
                   {dlKey === key
-                    ? <><Loader2 size={12} className="animate-spin" /> Wait...</>
+                    ? <><Loader2 size={12} className="animate-spin" /> Wait…</>
                     : <><Download size={13} /> {format}</>}
                 </div>
               </button>
@@ -321,62 +321,62 @@ export default function ReportsPage() {
       {/* ── Transaction Ledger Preview ── */}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 mt-5">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-bold text-base" style={{ color: '#1F2A24' }}>TRANSACTION LEDGER</h3>
+          <h3 className="font-display font-semibold text-[16px]" style={{ color: '#17211C' }}>Transaction ledger</h3>
           <button onClick={() => handleExport('ledger', () => downloadLedgerCSV(transactions))}
             disabled={loading || dlKey === 'ledger'}
             className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border border-gray-200 hover:bg-gray-50 disabled:opacity-50">
-            {dlKey === 'ledger' ? <><Loader2 size={12} className="animate-spin" /> Wait...</> : <><Download size={12} /> Export CSV</>}
+            {dlKey === 'ledger' ? <><Loader2 size={12} className="animate-spin" /> Wait…</> : <><Download size={12} /> Export CSV</>}
           </button>
         </div>
         {loading ? (
-          <div className="text-sm text-gray-400 text-center py-6">Loading transactions...</div>
+          <div className="text-sm text-gray-400 text-center py-6">Loading transactions…</div>
         ) : transactions.length === 0 ? (
           <div className="text-sm text-gray-400 text-center py-6">No transactions found.</div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-xs">
+            <div className="-mx-5 overflow-x-auto px-5" data-scroll-x><table className="min-w-[560px] w-full text-xs">
               <thead>
                 <tr className="border-b border-gray-100">
                   {['Date','Category','Reference','Description','Amount','Status','Counterparty'].map(h => (
-                    <th key={h} className="text-left pb-2.5 font-semibold pr-4" style={{ color: '#5B6B63' }}>{h}</th>
+                    <th key={h} className="text-left pb-2.5 font-semibold pr-4" style={{ color: '#5E6A65' }}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {transactions.slice(0, 15).map((t: any, i: number) => {
                   const catColor: Record<string,{color:string;bg:string}> = {
-                    'Oil Exchange':  { color: '#D97706', bg: '#FDF3E3' },
-                    'E-Waste Market':{ color: '#2196F3', bg: '#E8F2FC' },
-                    'Pickup':        { color: '#1B5E20', bg: '#F1F8F0' },
+                    'Oil Exchange':  { color: '#B45309', bg: '#FCF3E6' },
+                    'E-Waste Market':{ color: '#1863DC', bg: '#EAF1FD' },
+                    'Pickup':        { color: '#0E6B4E', bg: '#EAF5EF' },
                   };
-                  const cc = catColor[t.category] || { color: '#5B6B63', bg: '#F5F5F5' };
+                  const cc = catColor[t.category] || { color: '#5E6A65', bg: '#F3F2EE' };
                   const statusColor: Record<string,string> = {
-                    accepted: '#1B5E20', confirmed: '#1B5E20', collected: '#1B5E20',
-                    pending: '#D97706', requested: '#2196F3', scheduled: '#2196F3',
-                    rejected: '#DC2626', cancelled: '#DC2626',
+                    accepted: '#0E6B4E', confirmed: '#0E6B4E', collected: '#0E6B4E',
+                    pending: '#B45309', requested: '#1863DC', scheduled: '#1863DC',
+                    rejected: '#C62828', cancelled: '#C62828',
                   };
                   return (
                     <tr key={i} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
-                      <td className="py-2.5 pr-4" style={{ color: '#5B6B63' }}>{t.date}</td>
+                      <td className="py-2.5 pr-4" style={{ color: '#5E6A65' }}>{t.date}</td>
                       <td className="py-2.5 pr-4">
                         <span className="px-2 py-0.5 rounded-full text-xs font-semibold" style={{ color: cc.color, background: cc.bg }}>{t.category}</span>
                       </td>
-                      <td className="py-2.5 pr-4 font-semibold" style={{ color: '#1B5E20' }}>{t.reference}</td>
-                      <td className="py-2.5 pr-4 max-w-[180px] truncate" style={{ color: '#1F2A24' }}>{t.description}</td>
-                      <td className="py-2.5 pr-4 font-bold" style={{ color: '#F59E0B' }}>
+                      <td className="py-2.5 pr-4 font-semibold" style={{ color: '#0E6B4E' }}>{t.reference}</td>
+                      <td className="py-2.5 pr-4 max-w-[180px] truncate" style={{ color: '#17211C' }}>{t.description}</td>
+                      <td className="py-2.5 pr-4 font-bold" style={{ color: '#B45309' }}>
                         {Number(t.amount) > 0 ? `₹${Number(t.amount).toLocaleString('en-IN')}` : '—'}
                       </td>
                       <td className="py-2.5 pr-4">
-                        <span className="font-semibold capitalize" style={{ color: statusColor[t.status] || '#5B6B63' }}>{t.status}</span>
+                        <span className="font-semibold capitalize" style={{ color: statusColor[t.status] || '#5E6A65' }}>{t.status}</span>
                       </td>
-                      <td className="py-2.5" style={{ color: '#5B6B63' }}>{t.counterparty}</td>
+                      <td className="py-2.5" style={{ color: '#5E6A65' }}>{t.counterparty}</td>
                     </tr>
                   );
                 })}
               </tbody>
-            </table>
+            </table></div>
             {transactions.length > 15 && (
-              <div className="text-xs text-center pt-3" style={{ color: '#5B6B63' }}>
+              <div className="text-xs text-center pt-3" style={{ color: '#5E6A65' }}>
                 Showing 15 of {transactions.length} transactions — export CSV for full ledger
               </div>
             )}

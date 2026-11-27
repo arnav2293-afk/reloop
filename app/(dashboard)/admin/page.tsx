@@ -6,14 +6,14 @@ import StatCard from '../../components/StatCard';
 import { useUser } from '@/lib/useUser';
 
 const ROLE_META: Record<string, { label: string; color: string; bg: string }> = {
-  admin:     { label: 'Institution Admin', color: '#1B5E20', bg: '#F1F8F0' },
-  dept_head: { label: 'Department Head',   color: '#2196F3', bg: '#E8F2FC' },
-  buyer:     { label: 'Verified Buyer',    color: '#F59E0B', bg: '#FDF3E3' },
-  recycler:  { label: 'Recycler Partner',  color: '#7C3AED', bg: '#F3F0FF' },
+  admin:     { label: 'Institution Admin', color: '#0E6B4E', bg: '#EAF5EF' },
+  dept_head: { label: 'Department Head',   color: '#1863DC', bg: '#EAF1FD' },
+  buyer:     { label: 'Verified Buyer',    color: '#B45309', bg: '#FCF3E6' },
+  recycler:  { label: 'Recycler Partner',  color: '#0E7490', bg: '#E6F4F7' },
 };
 
 function RoleBadge({ role }: { role: string }) {
-  const m = ROLE_META[role] || { label: role, color: '#5B6B63', bg: '#F5F7F5' };
+  const m = ROLE_META[role] || { label: role, color: '#5E6A65', bg: '#F7F6F2' };
   return (
     <span className="text-xs font-semibold px-2.5 py-1 rounded-full" style={{ color: m.color, background: m.bg }}>
       {m.label}
@@ -28,7 +28,7 @@ function RoleDropdown({ user, onUpdate }: { user: any; onUpdate: (id: number, ro
     <div className="relative">
       <button onClick={() => setOpen(o => !o)}
         className="flex items-center gap-1 text-xs font-semibold hover:underline"
-        style={{ color: '#2196F3' }}>
+        style={{ color: '#1863DC' }}>
         Change <ChevronDown size={11} />
       </button>
       {open && (
@@ -79,9 +79,9 @@ export default function AdminPanel() {
   useEffect(() => { load(); loadPickups(); }, []);
 
   function tpcToGrade(tpc: number) {
-    if (tpc < 24) return { grade: 'A', label: 'Grade A — Premium', color: '#1B5E20', bg: '#F1F8F0', desc: 'Excellent. Highest biodiesel yield.' };
-    if (tpc < 27) return { grade: 'B', label: 'Grade B — Standard', color: '#D97706', bg: '#FDF3E3', desc: 'Acceptable. Good yield after processing.' };
-    return        { grade: 'C', label: 'Grade C — Basic',   color: '#DC2626', bg: '#FEF2F2', desc: 'Degraded. Requires extra refining.' };
+    if (tpc < 24) return { grade: 'A', label: 'Grade A — Premium', color: '#0E6B4E', bg: '#EAF5EF', desc: 'Excellent. Highest biodiesel yield.' };
+    if (tpc < 27) return { grade: 'B', label: 'Grade B — Standard', color: '#B45309', bg: '#FCF3E6', desc: 'Acceptable. Good yield after processing.' };
+    return        { grade: 'C', label: 'Grade C — Basic',   color: '#C62828', bg: '#FEF2F2', desc: 'Degraded. Requires extra refining.' };
   }
 
   const openVerify = (p: any) => {
@@ -148,12 +148,12 @@ export default function AdminPanel() {
 
       {toast && (
         <div className="fixed top-5 right-5 z-50 px-4 py-2.5 rounded-xl text-white text-sm font-semibold shadow-lg"
-          style={{ background: '#1B5E20' }}>
+          style={{ background: '#0E6B4E' }}>
           {toast}
         </div>
       )}
 
-      <div className="flex gap-4 mb-6">
+      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 lg:gap-4 mb-6">
         <StatCard label="Total Users"    value={String(stats.total      || 0)} change="Registered"        changeType="info" icon={Users}      color="green" />
         <StatCard label="Admins"         value={String(stats.admins     || 0)} change="Full access"        changeType="info" icon={ShieldCheck} color="green" />
         <StatCard label="Dept Heads"     value={String(stats.dept_heads || 0)} change="Can list resources" changeType="info" icon={UserCheck}   color="blue"  />
@@ -165,7 +165,7 @@ export default function AdminPanel() {
       {verifyPickup && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
           <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
-            <div className="px-6 py-5 flex items-center justify-between" style={{ background: '#1B5E20' }}>
+            <div className="px-6 py-5 flex items-center justify-between" style={{ background: '#0E6B4E' }}>
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center"><FlaskConical size={18} color="white" /></div>
                 <div>
@@ -181,42 +181,42 @@ export default function AdminPanel() {
                   <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style={{ background: verifyDone.bg }}>
                     <ShieldCheck size={32} style={{ color: verifyDone.color }} />
                   </div>
-                  <div className="text-lg font-bold mb-1" style={{ color: '#1F2A24' }}>Verification Complete</div>
+                  <div className="text-lg font-bold mb-1" style={{ color: '#17211C' }}>Verification Complete</div>
                   <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full font-bold text-sm mb-3" style={{ color: verifyDone.color, background: verifyDone.bg }}>{verifyDone.label}</div>
-                  <p className="text-sm mb-1" style={{ color: '#5B6B63' }}>{verifyDone.desc}</p>
+                  <p className="text-sm mb-1" style={{ color: '#5E6A65' }}>{verifyDone.desc}</p>
                   <p className="text-xs text-gray-400 mb-6">TPC: {tpcInput}% · Pickup #{verifyPickup.id}</p>
-                  <button onClick={() => setVerifyPickup(null)} className="w-full py-3 rounded-xl text-sm font-bold text-white" style={{ background: '#1B5E20' }}>Done</button>
+                  <button onClick={() => setVerifyPickup(null)} className="w-full py-3 rounded-xl text-sm font-bold text-white" style={{ background: '#0E6B4E' }}>Done</button>
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <div className="p-3 rounded-xl text-xs space-y-1" style={{ background: '#F5F7F5' }}>
-                    <div className="font-semibold mb-1" style={{ color: '#1F2A24' }}>Pickup #{verifyPickup.id} — {verifyPickup.seller_name}</div>
-                    <div style={{ color: '#5B6B63' }}>Qty: <span className="font-medium">{verifyPickup.quantity}</span> · Date: <span className="font-medium">{new Date(verifyPickup.scheduled_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span></div>
+                  <div className="p-3 rounded-xl text-xs space-y-1" style={{ background: '#F7F6F2' }}>
+                    <div className="font-semibold mb-1" style={{ color: '#17211C' }}>Pickup #{verifyPickup.id} — {verifyPickup.seller_name}</div>
+                    <div style={{ color: '#5E6A65' }}>Qty: <span className="font-medium">{verifyPickup.quantity}</span> · Date: <span className="font-medium">{new Date(verifyPickup.scheduled_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span></div>
                   </div>
                   <div>
-                    <label className="text-xs font-semibold block mb-1.5" style={{ color: '#5B6B63' }}>DRIVER NAME</label>
+                    <label className="text-xs font-semibold block mb-1.5" style={{ color: '#5E6A65' }}>DRIVER NAME</label>
                     <input value={driverName} onChange={e => setDriverName(e.target.value)} placeholder="e.g. Ramesh Verma" className="w-full text-sm border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-green-600" />
                   </div>
                   <div>
-                    <label className="text-xs font-semibold block mb-1.5" style={{ color: '#5B6B63' }}>TPC READING (%) — TESTO 270 DEVICE</label>
+                    <label className="text-xs font-semibold block mb-1.5" style={{ color: '#5E6A65' }}>TPC READING (%) — TESTO 270 DEVICE</label>
                     <input type="number" min="0" max="100" step="0.1" value={tpcInput} onChange={e => setTpcInput(e.target.value)} placeholder="e.g. 18.5" className="w-full text-sm border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-green-600" />
                     {tpcGrade && <div className="mt-2 flex items-center gap-2 p-2.5 rounded-xl text-xs font-semibold" style={{ color: tpcGrade.color, background: tpcGrade.bg }}><ShieldCheck size={13} />{tpcGrade.label} — {tpcGrade.desc}</div>}
                     <div className="mt-2 grid grid-cols-3 gap-1.5 text-center text-xs">
-                      {[{range:'< 24%',grade:'A',label:'Premium',color:'#1B5E20',bg:'#F1F8F0'},{range:'24–27%',grade:'B',label:'Standard',color:'#D97706',bg:'#FDF3E3'},{range:'> 27%',grade:'C',label:'Basic',color:'#DC2626',bg:'#FEF2F2'}].map(g => (
+                      {[{range:'< 24%',grade:'A',label:'Premium',color:'#0E6B4E',bg:'#EAF5EF'},{range:'24–27%',grade:'B',label:'Standard',color:'#B45309',bg:'#FCF3E6'},{range:'> 27%',grade:'C',label:'Basic',color:'#C62828',bg:'#FEF2F2'}].map(g => (
                         <div key={g.grade} className="p-2 rounded-lg font-semibold" style={{ background: g.bg, color: g.color }}><div className="font-bold">Grade {g.grade}</div><div className="text-xs opacity-80">{g.range}</div></div>
                       ))}
                     </div>
                   </div>
                   <div>
-                    <label className="text-xs font-semibold block mb-1.5" style={{ color: '#5B6B63' }}>ACTUAL QUANTITY (Liters)</label>
+                    <label className="text-xs font-semibold block mb-1.5" style={{ color: '#5E6A65' }}>ACTUAL QUANTITY (Liters)</label>
                     <input type="number" value={verifyQty} onChange={e => setVerifyQty(e.target.value)} placeholder="e.g. 840" className="w-full text-sm border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-green-600" />
                   </div>
                   <div>
-                    <label className="text-xs font-semibold block mb-1.5" style={{ color: '#5B6B63' }}>DRIVER NOTE <span className="font-normal text-gray-400">(optional)</span></label>
+                    <label className="text-xs font-semibold block mb-1.5" style={{ color: '#5E6A65' }}>DRIVER NOTE <span className="font-normal text-gray-400">(optional)</span></label>
                     <textarea value={driverNote} onChange={e => setDriverNote(e.target.value)} placeholder="e.g. Oil well sealed, slight discoloration" rows={2} className="w-full text-sm border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-green-600 resize-none" />
                   </div>
-                  <button onClick={handleVerify} disabled={verifying || !tpcInput || !driverName} className="w-full py-3 rounded-xl text-sm font-bold text-white disabled:opacity-50 flex items-center justify-center gap-2" style={{ background: '#1B5E20' }}>
-                    {verifying ? <><Clock size={15} className="animate-spin" /> Verifying...</> : <><ShieldCheck size={15} /> Confirm Grade & Complete Pickup</>}
+                  <button onClick={handleVerify} disabled={verifying || !tpcInput || !driverName} className="w-full py-3 rounded-xl text-sm font-bold text-white disabled:opacity-50 flex items-center justify-center gap-2" style={{ background: '#0E6B4E' }}>
+                    {verifying ? <><Clock size={15} className="animate-spin" /> Verifying…</> : <><ShieldCheck size={15} /> Confirm Grade & Complete Pickup</>}
                   </button>
                 </div>
               )}
@@ -229,22 +229,22 @@ export default function AdminPanel() {
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 mb-6">
         <div className="flex items-center justify-between mb-5">
           <div>
-            <h3 className="font-bold text-base" style={{ color: '#1F2A24' }}>DRIVER OIL VERIFICATION</h3>
-            <p className="text-xs mt-0.5" style={{ color: '#5B6B63' }}>Log TPC% readings from Testo 270 device on arrival</p>
+            <h3 className="font-display font-semibold text-[16px]" style={{ color: '#17211C' }}>Driver oil verification</h3>
+            <p className="text-xs mt-0.5" style={{ color: '#5E6A65' }}>Log TPC% readings from Testo 270 device on arrival</p>
           </div>
           <div className="flex gap-2">
-            <span className="text-xs font-semibold px-2.5 py-1 rounded-full" style={{ background: '#FDF3E3', color: '#F59E0B' }}>{pendingVerify.length} pending</span>
-            <span className="text-xs font-semibold px-2.5 py-1 rounded-full" style={{ background: '#F1F8F0', color: '#1B5E20' }}>{verifiedPickups.length} verified</span>
+            <span className="text-xs font-semibold px-2.5 py-1 rounded-full" style={{ background: '#FCF3E6', color: '#B45309' }}>{pendingVerify.length} pending</span>
+            <span className="text-xs font-semibold px-2.5 py-1 rounded-full" style={{ background: '#EAF5EF', color: '#0E6B4E' }}>{verifiedPickups.length} verified</span>
           </div>
         </div>
         {pickups.filter(p => p.pickup_type === 'oil').length === 0 ? (
           <div className="text-center py-8 text-gray-400 text-sm">No oil pickups found</div>
         ) : (
-          <table className="w-full text-sm">
+          <div className="-mx-5 overflow-x-auto px-5" data-scroll-x><table className="min-w-[560px] w-full text-sm">
             <thead>
               <tr className="border-b border-gray-100">
                 {['Pickup','Seller','Quantity','Scheduled','Status','TPC %','Grade','Action'].map(h => (
-                  <th key={h} className="text-left pb-3 font-medium text-xs" style={{ color: '#5B6B63' }}>{h}</th>
+                  <th key={h} className="text-left pb-3 font-medium text-xs" style={{ color: '#5E6A65' }}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -252,53 +252,54 @@ export default function AdminPanel() {
               {pickups.filter(p => p.pickup_type === 'oil').map((p: any) => {
                 const verified = p.tpc_reading != null;
                 const grade = p.verified_grade;
-                const gradeColor = grade === 'A' ? '#1B5E20' : grade === 'B' ? '#D97706' : '#DC2626';
-                const gradeBg   = grade === 'A' ? '#F1F8F0' : grade === 'B' ? '#FDF3E3' : '#FEF2F2';
+                const gradeColor = grade === 'A' ? '#0E6B4E' : grade === 'B' ? '#B45309' : '#C62828';
+                const gradeBg   = grade === 'A' ? '#EAF5EF' : grade === 'B' ? '#FCF3E6' : '#FEF2F2';
                 return (
                   <tr key={p.id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
-                    <td className="py-3.5 font-semibold text-xs" style={{ color: '#1B5E20' }}>#{p.id}</td>
-                    <td className="py-3.5 text-xs" style={{ color: '#1F2A24' }}>{p.seller_name}<div className="text-gray-400">{p.department || ''}</div></td>
-                    <td className="py-3.5 text-xs" style={{ color: '#5B6B63' }}>{p.quantity}</td>
-                    <td className="py-3.5 text-xs" style={{ color: '#5B6B63' }}>{new Date(p.scheduled_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</td>
-                    <td className="py-3.5"><span className="text-xs font-semibold px-2 py-0.5 rounded-full capitalize" style={{ color: p.status === 'confirmed' ? '#1B5E20' : p.status === 'collected' ? '#5B6B63' : '#F59E0B', background: p.status === 'confirmed' ? '#F1F8F0' : p.status === 'collected' ? '#F5F5F5' : '#FDF3E3' }}>{p.status}</span></td>
-                    <td className="py-3.5 font-bold text-xs" style={{ color: verified ? '#1B5E20' : '#9CA3AF' }}>{verified ? `${p.tpc_reading}%` : '—'}</td>
+                    <td className="py-3.5 font-semibold text-xs" style={{ color: '#0E6B4E' }}>#{p.id}</td>
+                    <td className="py-3.5 text-xs" style={{ color: '#17211C' }}>{p.seller_name}<div className="text-gray-400">{p.department || ''}</div></td>
+                    <td className="py-3.5 text-xs" style={{ color: '#5E6A65' }}>{p.quantity}</td>
+                    <td className="py-3.5 text-xs" style={{ color: '#5E6A65' }}>{new Date(p.scheduled_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</td>
+                    <td className="py-3.5"><span className="text-xs font-semibold px-2 py-0.5 rounded-full capitalize" style={{ color: p.status === 'confirmed' ? '#0E6B4E' : p.status === 'collected' ? '#5E6A65' : '#B45309', background: p.status === 'confirmed' ? '#EAF5EF' : p.status === 'collected' ? '#F3F2EE' : '#FCF3E6' }}>{p.status}</span></td>
+                    <td className="py-3.5 font-bold text-xs" style={{ color: verified ? '#0E6B4E' : '#6B7570' }}>{verified ? `${p.tpc_reading}%` : '—'}</td>
                     <td className="py-3.5">{grade ? <span className="text-xs font-semibold px-2 py-0.5 rounded-full" style={{ color: gradeColor, background: gradeBg }}>Grade {grade}</span> : <span className="text-xs text-gray-400">Pending</span>}</td>
                     <td className="py-3.5">
                       {!verified && ['scheduled','confirmed','requested'].includes(p.status) ? (
-                        <button onClick={() => openVerify(p)} className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl text-white" style={{ background: '#1B5E20' }}>
+                        <button onClick={() => openVerify(p)} className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl text-white" style={{ background: '#0E6B4E' }}>
                           <FlaskConical size={11} /> Verify
                         </button>
                       ) : verified ? (
-                        <span className="flex items-center gap-1 text-xs font-semibold" style={{ color: '#1B5E20' }}><ShieldCheck size={12} /> Done</span>
+                        <span className="flex items-center gap-1 text-xs font-semibold" style={{ color: '#0E6B4E' }}><ShieldCheck size={12} /> Done</span>
                       ) : <span className="text-xs text-gray-400">—</span>}
                     </td>
                   </tr>
                 );
               })}
             </tbody>
-          </table>
+          </table></div>
         )}
       </div>
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-        <div className="flex items-center justify-between mb-5">
-          <h3 className="font-bold text-base" style={{ color: '#1F2A24' }}>ALL USERS</h3>
-          <div className="flex items-center gap-3">
+        <div className="flex flex-col gap-3 mb-5 xl:flex-row xl:items-center xl:justify-between">
+          <h3 className="font-display font-semibold text-[16px]" style={{ color: '#17211C' }}>All users</h3>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             {/* Search */}
-            <div className="flex items-center gap-2 border border-gray-200 rounded-xl px-3 py-1.5">
-              <Search size={13} style={{ color: '#9CA3AF' }} />
-              <input value={search} onChange={e => setSearch(e.target.value)}
-                placeholder="Search name or email..."
-                className="text-xs outline-none w-44" style={{ color: '#1F2A24' }} />
-            </div>
+            <label className="flex h-10 items-center gap-2 border border-gray-200 rounded-lg px-3 focus-within:border-[var(--brand)]">
+              <Search size={14} style={{ color: '#6B7570' }} aria-hidden />
+              <span className="sr-only">Search users</span>
+              <input type="search" value={search} onChange={e => setSearch(e.target.value)}
+                placeholder="Search name or email…"
+                className="w-full text-[13px] outline-none sm:w-48" style={{ color: '#17211C' }} />
+            </label>
             {/* Role filter */}
-            <div className="flex gap-1.5">
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by role">
               {['all','admin','dept_head','buyer','recycler'].map(r => (
-                <button key={r} onClick={() => setFilter(r)}
-                  className="text-xs px-3 py-1.5 rounded-lg font-medium capitalize transition-colors"
+                <button key={r} type="button" onClick={() => setFilter(r)} aria-pressed={filter === r}
+                  className="h-9 text-xs px-3 rounded-lg font-medium capitalize transition-colors"
                   style={filter === r
-                    ? { background: '#1B5E20', color: '#fff' }
-                    : { background: '#F5F7F5', color: '#5B6B63' }}>
+                    ? { background: '#0E6B4E', color: '#fff' }
+                    : { background: '#F7F6F2', color: '#5E6A65' }}>
                   {r === 'all' ? 'All' : r === 'dept_head' ? 'Dept Head' : r.charAt(0).toUpperCase() + r.slice(1)}
                 </button>
               ))}
@@ -308,14 +309,14 @@ export default function AdminPanel() {
 
         {loading ? (
           <div className="flex items-center justify-center gap-2 py-12 text-gray-400">
-            <Loader2 size={16} className="animate-spin" /> Loading users...
+            <Loader2 size={16} className="animate-spin" /> Loading users…
           </div>
         ) : (
-          <table className="w-full text-sm">
+          <div className="-mx-5 overflow-x-auto px-5" data-scroll-x><table className="min-w-[560px] w-full text-sm">
             <thead>
               <tr className="border-b border-gray-100">
                 {['User','Email','Role','Department','Institution','Pickups','Listings','Bids','Joined','Actions'].map(h => (
-                  <th key={h} className="text-left pb-3 font-medium text-xs" style={{ color: '#5B6B63' }}>{h}</th>
+                  <th key={h} className="text-left pb-3 font-medium text-xs" style={{ color: '#5E6A65' }}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -325,31 +326,31 @@ export default function AdminPanel() {
                   <td className="py-3">
                     <div className="flex items-center gap-2.5">
                       <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
-                        style={{ background: ROLE_META[u.role]?.color || '#5B6B63' }}>
+                        style={{ background: ROLE_META[u.role]?.color || '#5E6A65' }}>
                         {u.name.split(' ').map((n: string) => n[0]).join('').slice(0,2).toUpperCase()}
                       </div>
-                      <span className="font-semibold text-sm" style={{ color: '#1F2A24' }}>{u.name}</span>
+                      <span className="font-semibold text-sm" style={{ color: '#17211C' }}>{u.name}</span>
                     </div>
                   </td>
-                  <td className="py-3 text-xs" style={{ color: '#5B6B63' }}>{u.email}</td>
+                  <td className="py-3 text-xs" style={{ color: '#5E6A65' }}>{u.email}</td>
                   <td className="py-3">
                     {updating === u.id
-                      ? <Loader2 size={14} className="animate-spin" style={{ color: '#2196F3' }} />
+                      ? <Loader2 size={14} className="animate-spin" style={{ color: '#1863DC' }} />
                       : <RoleBadge role={u.role} />}
                   </td>
-                  <td className="py-3 text-xs" style={{ color: '#5B6B63' }}>{u.department || '—'}</td>
-                  <td className="py-3 text-xs max-w-[120px] truncate" style={{ color: '#5B6B63' }} title={u.institution}>{u.institution || '—'}</td>
-                  <td className="py-3 text-center text-sm font-semibold" style={{ color: '#1B5E20' }}>{u.pickup_count}</td>
-                  <td className="py-3 text-center text-sm font-semibold" style={{ color: '#2196F3' }}>
+                  <td className="py-3 text-xs" style={{ color: '#5E6A65' }}>{u.department || '—'}</td>
+                  <td className="py-3 text-xs max-w-[120px] truncate" style={{ color: '#5E6A65' }} title={u.institution}>{u.institution || '—'}</td>
+                  <td className="py-3 text-center text-sm font-semibold" style={{ color: '#0E6B4E' }}>{u.pickup_count}</td>
+                  <td className="py-3 text-center text-sm font-semibold" style={{ color: '#1863DC' }}>
                     {Number(u.oil_listings) + Number(u.ewaste_listings)}
                   </td>
-                  <td className="py-3 text-center text-sm font-semibold" style={{ color: '#F59E0B' }}>{u.bids_placed}</td>
-                  <td className="py-3 text-xs" style={{ color: '#5B6B63' }}>
+                  <td className="py-3 text-center text-sm font-semibold" style={{ color: '#B45309' }}>{u.bids_placed}</td>
+                  <td className="py-3 text-xs" style={{ color: '#5E6A65' }}>
                     {new Date(u.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </td>
                   <td className="py-3">
                     {u.id === currentUserId ? (
-                      <span className="text-xs font-semibold px-2.5 py-1 rounded-full" style={{ color: '#1B5E20', background: '#F1F8F0' }}>You</span>
+                      <span className="text-xs font-semibold px-2.5 py-1 rounded-full" style={{ color: '#0E6B4E', background: '#EAF5EF' }}>You</span>
                     ) : (
                       <div className="flex items-center gap-3">
                         <RoleDropdown user={u} onUpdate={handleRoleUpdate} />
@@ -367,7 +368,7 @@ export default function AdminPanel() {
                 <tr><td colSpan={10} className="py-10 text-center text-sm text-gray-400">No users found</td></tr>
               )}
             </tbody>
-          </table>
+          </table></div>
         )}
       </div>
     </div>

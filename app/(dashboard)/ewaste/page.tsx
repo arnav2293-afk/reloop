@@ -7,13 +7,13 @@ import StatCard from '../../components/StatCard';
 import { useUser } from '@/lib/useUser';
 
 const statusColors: Record<string, { color: string; bg: string }> = {
-  listed:   { color: '#1B5E20', bg: '#F1F8F0' },
-  matched:  { color: '#2196F3', bg: '#E8F2FC' },
-  pending:  { color: '#F59E0B', bg: '#FDF3E3' },
-  completed:{ color: '#5B6B63', bg: '#F5F5F5' },
+  listed:   { color: '#0E6B4E', bg: '#EAF5EF' },
+  matched:  { color: '#1863DC', bg: '#EAF1FD' },
+  pending:  { color: '#B45309', bg: '#FCF3E6' },
+  completed:{ color: '#5E6A65', bg: '#F3F2EE' },
 };
 const triageColors: Record<string, string> = {
-  resell: '#1B5E20', repair: '#2196F3', recycle: '#F59E0B', donate: '#9333EA',
+  resell: '#0E6B4E', repair: '#1863DC', recycle: '#B45309', donate: '#0E7490',
 };
 
 export default function EWastePage() {
@@ -138,20 +138,20 @@ export default function EWastePage() {
     <div>
       <TopBar title="E-Waste Market" date="June 2026" />
 
-      <div className="flex gap-4 mb-6">
+      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 xl:grid-cols-4 lg:gap-4 mb-6">
         <StatCard label="Items Listed" value={String(stats.total_items || 0)} change="+7 this week" changeType="up" icon={Cpu} color="blue" />
         <StatCard label="Revenue This Month" value={`₹${Number(stats.revenue || 0).toLocaleString('en-IN')}`} change="+22%" changeType="up" icon={IndianRupee} color="amber" />
         <StatCard label="Items Matched" value={String(stats.matched || 0)} change="+5" changeType="up" icon={PackageCheck} color="green" />
         <StatCard label="Items Recycled" value={String(stats.recycled || 0)} change="Stable" changeType="stable" icon={Recycle} color="blue" />
       </div>
 
-      <div className="flex gap-5 mb-6">
+      <div className="flex flex-col gap-5 lg:flex-row mb-6">
         <div className="flex-1 bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-bold text-base" style={{ color: '#1F2A24' }}>{canList ? 'MY E-WASTE LISTINGS' : 'AVAILABLE E-WASTE'}</h3>
+            <h3 className="font-display font-semibold text-[16px]" style={{ color: '#17211C' }}>{canList ? 'My e-waste listings' : 'Available e-waste'}</h3>
             {canList && (
               <button onClick={() => setShowForm(v => !v)}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white" style={{ background: '#1B5E20' }}>
+                className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white" style={{ background: '#0E6B4E' }}>
                 <Plus size={15} /> List Item
               </button>
             )}
@@ -161,8 +161,8 @@ export default function EWastePage() {
             <form onSubmit={handleSubmit} className="mb-5 p-4 rounded-xl border border-gray-100 bg-gray-50 space-y-3">
               {/* AI auto-fill banner for recyclers */}
               {(canList || isRecycler) && estResult && (
-                <div className="flex items-center justify-between p-3 rounded-xl border border-green-200" style={{ background: '#F1F8F0' }}>
-                  <div className="text-xs" style={{ color: '#1B5E20' }}>
+                <div className="flex items-center justify-between p-3 rounded-xl border border-green-200" style={{ background: '#EAF5EF' }}>
+                  <div className="text-xs" style={{ color: '#0E6B4E' }}>
                     <span className="font-bold">AI Estimate ready</span> — Triage: <span className="capitalize font-semibold">{estResult.triage}</span> · ₹{estResult.min.toLocaleString('en-IN')}–₹{estResult.max.toLocaleString('en-IN')}
                   </div>
                   <button type="button" onClick={() => setForm(f => ({
@@ -175,19 +175,19 @@ export default function EWastePage() {
                     brand: estBrand,
                   }))}
                     className="text-xs font-semibold px-3 py-1.5 rounded-lg text-white flex-shrink-0 ml-3"
-                    style={{ background: '#1B5E20' }}>
+                    style={{ background: '#0E6B4E' }}>
                     <Sparkles size={11} className="inline mr-1" />Use AI Values
                   </button>
                 </div>
               )}
               <div className="grid grid-cols-3 gap-3">
                 <div className="col-span-2">
-                  <label className="text-xs font-medium block mb-1" style={{ color: '#5B6B63' }}>Item Name</label>
+                  <label className="text-xs font-medium block mb-1" style={{ color: '#5E6A65' }}>Item Name</label>
                   <input required value={form.item_name} onChange={e => setForm(f => ({ ...f, item_name: e.target.value }))}
                     placeholder="e.g. Dell Laptop 2019" className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2" />
                 </div>
                 <div>
-                  <label className="text-xs font-medium block mb-1" style={{ color: '#5B6B63' }}>Category</label>
+                  <label className="text-xs font-medium block mb-1" style={{ color: '#5E6A65' }}>Category</label>
                   <select value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))}
                     className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 bg-white">
                     <option value="laptop">Laptop</option><option value="mobile">Mobile</option>
@@ -196,12 +196,12 @@ export default function EWastePage() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-medium block mb-1" style={{ color: '#5B6B63' }}>Brand</label>
+                  <label className="text-xs font-medium block mb-1" style={{ color: '#5E6A65' }}>Brand</label>
                   <input value={form.brand} onChange={e => setForm(f => ({ ...f, brand: e.target.value }))}
                     placeholder="e.g. Dell" className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2" />
                 </div>
                 <div>
-                  <label className="text-xs font-medium block mb-1" style={{ color: '#5B6B63' }}>Condition</label>
+                  <label className="text-xs font-medium block mb-1" style={{ color: '#5E6A65' }}>Condition</label>
                   <select value={form.condition} onChange={e => setForm(f => ({ ...f, condition: e.target.value }))}
                     className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 bg-white">
                     <option value="working">Working</option><option value="repairable">Repairable</option>
@@ -209,7 +209,7 @@ export default function EWastePage() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-medium block mb-1" style={{ color: '#5B6B63' }}>AI Triage</label>
+                  <label className="text-xs font-medium block mb-1" style={{ color: '#5E6A65' }}>AI Triage</label>
                   <select value={form.ai_triage} onChange={e => setForm(f => ({ ...f, ai_triage: e.target.value }))}
                     className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 bg-white">
                     <option value="resell">Resell</option><option value="repair">Repair</option>
@@ -217,48 +217,48 @@ export default function EWastePage() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-medium block mb-1" style={{ color: '#5B6B63' }}>Min Price (₹)</label>
+                  <label className="text-xs font-medium block mb-1" style={{ color: '#5E6A65' }}>Min Price (₹)</label>
                   <input type="number" value={form.ai_price_min} onChange={e => setForm(f => ({ ...f, ai_price_min: e.target.value }))}
                     className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2" />
                 </div>
                 <div>
-                  <label className="text-xs font-medium block mb-1" style={{ color: '#5B6B63' }}>Max Price (₹)</label>
+                  <label className="text-xs font-medium block mb-1" style={{ color: '#5E6A65' }}>Max Price (₹)</label>
                   <input type="number" value={form.ai_price_max} onChange={e => setForm(f => ({ ...f, ai_price_max: e.target.value }))}
                     className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2" />
                 </div>
               </div>
               <div className="flex gap-2">
                 <button type="submit" disabled={saving}
-                  className="px-5 py-2 rounded-xl text-sm font-semibold text-white" style={{ background: '#1B5E20' }}>
-                  {saving ? 'Saving...' : 'Add Item'}
+                  className="px-5 py-2 rounded-xl text-sm font-semibold text-white" style={{ background: '#0E6B4E' }}>
+                  {saving ? 'Saving…' : 'Add Item'}
                 </button>
                 <button type="button" onClick={() => setShowForm(false)} className="px-4 py-2 text-sm text-gray-500">Cancel</button>
               </div>
             </form>
           )}
 
-          {loading ? <div className="text-sm text-gray-400 py-4 text-center">Loading...</div> : (
-            <table className="w-full text-sm">
+          {loading ? <div className="text-sm text-gray-400 py-4 text-center">Loading…</div> : (
+            <div className="-mx-5 overflow-x-auto px-5" data-scroll-x><table className="min-w-[560px] w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-100">
                   {['ID', 'Item', 'Category', 'Condition', 'AI Triage', 'AI Value', 'Status', isBuyer ? 'Action' : ''].filter(Boolean).map(h => (
-                    <th key={h} className="text-left pb-3 font-medium" style={{ color: '#5B6B63' }}>{h}</th>
+                    <th key={h} className="text-left pb-3 font-medium" style={{ color: '#5E6A65' }}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {listings.map((item: any, i: number) => {
-                  const s = statusColors[item.status] || { color: '#5B6B63', bg: '#F5F5F5' };
+                  const s = statusColors[item.status] || { color: '#5E6A65', bg: '#F3F2EE' };
                   return (
                     <tr key={i} className="border-b border-gray-50 hover:bg-gray-50">
-                      <td className="py-3 font-semibold" style={{ color: '#1B5E20' }}>{item.listing_code}</td>
-                      <td className="py-3" style={{ color: '#1F2A24' }}>{item.item_name}</td>
+                      <td className="py-3 font-semibold" style={{ color: '#0E6B4E' }}>{item.listing_code}</td>
+                      <td className="py-3" style={{ color: '#17211C' }}>{item.item_name}</td>
                       <td className="py-3"><span className="text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-600 capitalize">{item.category}</span></td>
-                      <td className="py-3 capitalize" style={{ color: '#5B6B63' }}>{item.condition}</td>
+                      <td className="py-3 capitalize" style={{ color: '#5E6A65' }}>{item.condition}</td>
                       <td className="py-3">
-                        <span className="text-xs font-semibold capitalize" style={{ color: triageColors[item.ai_triage] || '#5B6B63' }}>{item.ai_triage}</span>
+                        <span className="text-xs font-semibold capitalize" style={{ color: triageColors[item.ai_triage] || '#5E6A65' }}>{item.ai_triage}</span>
                       </td>
-                      <td className="py-3 font-semibold" style={{ color: '#F59E0B' }}>₹{Number(item.ai_price_min).toLocaleString('en-IN')}–{Number(item.ai_price_max).toLocaleString('en-IN')}</td>
+                      <td className="py-3 font-semibold" style={{ color: '#B45309' }}>₹{Number(item.ai_price_min).toLocaleString('en-IN')}–{Number(item.ai_price_max).toLocaleString('en-IN')}</td>
                       <td className="py-3">
                         <span className="text-xs font-semibold px-2.5 py-1 rounded-full capitalize" style={{ color: s.color, background: s.bg }}>{item.status}</span>
                       </td>
@@ -267,13 +267,13 @@ export default function EWastePage() {
                           {item.status === 'listed' ? (
                             <button onClick={() => { setBuyModal(item); setBuyDone(false); }}
                               className="text-xs font-semibold px-3 py-1.5 rounded-lg text-white"
-                              style={{ background: '#1B5E20' }}>
+                              style={{ background: '#0E6B4E' }}>
                               Buy Now
                             </button>
                           ) : item.status === 'matched' ? (
-                            <span className="text-xs font-semibold px-2.5 py-1 rounded-full" style={{ color: '#2196F3', background: '#E8F2FC' }}>Sold</span>
+                            <span className="text-xs font-semibold px-2.5 py-1 rounded-full" style={{ color: '#1863DC', background: '#EAF1FD' }}>Sold</span>
                           ) : (
-                            <span className="text-xs font-semibold" style={{ color: '#5B6B63' }}>—</span>
+                            <span className="text-xs font-semibold" style={{ color: '#5E6A65' }}>—</span>
                           )}
                         </td>
                       )}
@@ -281,18 +281,18 @@ export default function EWastePage() {
                   );
                 })}
               </tbody>
-            </table>
+            </table></div>
           )}
         </div>
 
-        <div className="w-64 bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+        <div className="w-full lg:w-64 lg:flex-shrink-0 bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
           <div className="flex items-center gap-2 mb-4">
-            <Sparkles size={15} style={{ color: '#F59E0B' }} />
-            <h3 className="font-bold text-sm" style={{ color: '#1F2A24' }}>AI TRIAGE ESTIMATOR</h3>
+            <Sparkles size={15} style={{ color: '#B45309' }} />
+            <h3 className="font-display font-semibold text-[16px]" style={{ color: '#17211C' }}>AI triage estimator</h3>
           </div>
           <div className="space-y-3">
             <div>
-              <label className="text-xs font-medium block mb-1" style={{ color: '#5B6B63' }}>Category</label>
+              <label className="text-xs font-medium block mb-1" style={{ color: '#5E6A65' }}>Category</label>
               <select value={estCat} onChange={e => { setEstCat(e.target.value); setEstResult(null); }}
                 className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 bg-white">
                 <option value="laptop">Laptop</option><option value="mobile">Mobile</option>
@@ -301,12 +301,12 @@ export default function EWastePage() {
               </select>
             </div>
             <div>
-              <label className="text-xs font-medium block mb-1" style={{ color: '#5B6B63' }}>Brand (Optional)</label>
+              <label className="text-xs font-medium block mb-1" style={{ color: '#5E6A65' }}>Brand (Optional)</label>
               <input type="text" placeholder="e.g. Apple, Dell" value={estBrand} onChange={e => { setEstBrand(e.target.value); setEstResult(null); }}
                 className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2" />
             </div>
             <div>
-              <label className="text-xs font-medium block mb-1" style={{ color: '#5B6B63' }}>Overall Condition</label>
+              <label className="text-xs font-medium block mb-1" style={{ color: '#5E6A65' }}>Overall Condition</label>
               <select value={estCond} onChange={e => { setEstCond(e.target.value); setEstResult(null); }}
                 className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 bg-white">
                 <option value="working">Working</option><option value="repairable">Repairable</option>
@@ -315,7 +315,7 @@ export default function EWastePage() {
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-xs font-medium block mb-1" style={{ color: '#5B6B63' }}>Cosmetics</label>
+                <label className="text-xs font-medium block mb-1" style={{ color: '#5E6A65' }}>Cosmetics</label>
                 <select value={estCosmetic} onChange={e => { setEstCosmetic(e.target.value); setEstResult(null); }}
                   className="w-full text-sm border border-gray-200 rounded-lg px-2 py-2 bg-white">
                   <option value="flawless">Flawless</option><option value="good">Good</option>
@@ -323,7 +323,7 @@ export default function EWastePage() {
                 </select>
               </div>
               <div>
-                <label className="text-xs font-medium block mb-1" style={{ color: '#5B6B63' }}>Functionality</label>
+                <label className="text-xs font-medium block mb-1" style={{ color: '#5E6A65' }}>Functionality</label>
                 <select value={estFunctional} onChange={e => { setEstFunctional(e.target.value); setEstResult(null); }}
                   className="w-full text-sm border border-gray-200 rounded-lg px-2 py-2 bg-white">
                   <option value="fully_functional">100% OK</option><option value="battery_issues">Battery Bad</option>
@@ -333,7 +333,7 @@ export default function EWastePage() {
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-xs font-medium block mb-1" style={{ color: '#5B6B63' }}>Device Age</label>
+                <label className="text-xs font-medium block mb-1" style={{ color: '#5E6A65' }}>Device Age</label>
                 <select value={estAge} onChange={e => { setEstAge(e.target.value); setEstResult(null); }}
                   className="w-full text-sm border border-gray-200 rounded-lg px-2 py-2 bg-white">
                   <option value="<1">&lt; 1 yr</option><option value="1-3">1-3 yrs</option>
@@ -341,7 +341,7 @@ export default function EWastePage() {
                 </select>
               </div>
               <div>
-                <label className="text-xs font-medium block mb-1" style={{ color: '#5B6B63' }}>Accessories</label>
+                <label className="text-xs font-medium block mb-1" style={{ color: '#5E6A65' }}>Accessories</label>
                 <select value={estAcc} onChange={e => { setEstAcc(e.target.value); setEstResult(null); }}
                   className="w-full text-sm border border-gray-200 rounded-lg px-2 py-2 bg-white">
                   <option value="yes">Included</option><option value="no">Missing</option>
@@ -350,28 +350,28 @@ export default function EWastePage() {
             </div>
             <button onClick={handleEstimate} disabled={estLoading}
               className="w-full py-2.5 rounded-xl text-sm font-semibold text-white flex items-center justify-center gap-2 disabled:opacity-70"
-              style={{ background: '#1B5E20' }}>
-              {estLoading ? <><span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" /> Analyzing...</> : <><Sparkles size={13} /> Run AI Triage</>}
+              style={{ background: '#0E6B4E' }}>
+              {estLoading ? <><span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" /> Analyzing…</> : <><Sparkles size={13} /> Run AI Triage</>}
             </button>
-            <div className="rounded-xl p-3 text-center" style={{ background: estResult ? '#F1F8F0' : '#F9FAFB' }}>
-              <div className="text-xs mb-1" style={{ color: '#5B6B63' }}>{estResult ? 'AI Suggested Triage' : 'Fill fields & click Run'}</div>
+            <div className="rounded-xl p-3 text-center" style={{ background: estResult ? '#EAF5EF' : '#FAF9F6' }}>
+              <div className="text-xs mb-1" style={{ color: '#5E6A65' }}>{estResult ? 'AI Suggested Triage' : 'Fill fields & click Run'}</div>
               {estResult ? (
                 <>
-                  <div className="text-lg font-bold capitalize mb-1" style={{ color: triageColors[estResult.triage] || '#1B5E20' }}>
+                  <div className="text-lg font-bold capitalize mb-1" style={{ color: triageColors[estResult.triage] || '#0E6B4E' }}>
                     {estResult.triage}
                   </div>
-                  <div className="text-sm font-bold" style={{ color: '#F59E0B' }}>
+                  <div className="text-sm font-bold" style={{ color: '#B45309' }}>
                     ₹{estResult.min.toLocaleString('en-IN')} – ₹{estResult.max.toLocaleString('en-IN')}
                   </div>
                 </>
               ) : (
-                <div className="text-xl font-bold" style={{ color: '#9CA3AF', fontFamily: 'Georgia, serif' }}>—</div>
+                <div className="text-xl font-bold" style={{ color: '#6B7570', fontFamily: 'var(--font-display)' }}>—</div>
               )}
             </div>
           </div>
-          <div className="mt-4 p-3 rounded-xl" style={{ background: '#F1F8F0' }}>
-            <div className="text-xs font-medium mb-1" style={{ color: '#5B6B63' }}>CPCB Authorized Recyclers</div>
-            <div className="text-sm font-bold" style={{ color: '#1B5E20' }}>12 verified in Indore</div>
+          <div className="mt-4 p-3 rounded-xl" style={{ background: '#EAF5EF' }}>
+            <div className="text-xs font-medium mb-1" style={{ color: '#5E6A65' }}>CPCB Authorized Recyclers</div>
+            <div className="text-sm font-bold" style={{ color: '#0E6B4E' }}>12 verified in Indore</div>
           </div>
         </div>
       </div>
@@ -383,11 +383,11 @@ export default function EWastePage() {
 
             {buyDone ? (
               <div className="flex flex-col items-center justify-center py-14 px-8 text-center">
-                <div className="w-16 h-16 rounded-full flex items-center justify-center mb-4" style={{ background: '#F1F8F0' }}>
-                  <CheckCircle2 size={36} style={{ color: '#1B5E20' }} />
+                <div className="w-16 h-16 rounded-full flex items-center justify-center mb-4" style={{ background: '#EAF5EF' }}>
+                  <CheckCircle2 size={36} style={{ color: '#0E6B4E' }} />
                 </div>
-                <div className="text-xl font-bold mb-2" style={{ color: '#1B5E20', fontFamily: 'Georgia, serif' }}>Order Confirmed!</div>
-                <div className="text-sm" style={{ color: '#5B6B63' }}>
+                <div className="text-xl font-bold mb-2" style={{ color: '#0E6B4E', fontFamily: 'var(--font-display)' }}>Order Confirmed!</div>
+                <div className="text-sm" style={{ color: '#5E6A65' }}>
                   {buyModal.item_name} has been reserved for you.<br />Check <span className="font-semibold">My Orders</span> for details.
                 </div>
               </div>
@@ -396,8 +396,8 @@ export default function EWastePage() {
                 {/* Header */}
                 <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
                   <div className="flex items-center gap-2">
-                    <ShoppingCart size={18} style={{ color: '#1B5E20' }} />
-                    <span className="font-bold text-base" style={{ color: '#1F2A24' }}>Confirm Purchase</span>
+                    <ShoppingCart size={18} style={{ color: '#0E6B4E' }} />
+                    <span className="font-bold text-base" style={{ color: '#17211C' }}>Confirm Purchase</span>
                   </div>
                   <button onClick={() => setBuyModal(null)} className="text-gray-400 hover:text-gray-600">
                     <X size={18} />
@@ -407,12 +407,12 @@ export default function EWastePage() {
                 {/* Item details */}
                 <div className="px-6 py-5">
                   <div className="flex items-start gap-4 mb-5">
-                    <div className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: '#F1F8F0' }}>
-                      <Cpu size={22} style={{ color: '#1B5E20' }} />
+                    <div className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: '#EAF5EF' }}>
+                      <Cpu size={22} style={{ color: '#0E6B4E' }} />
                     </div>
                     <div>
-                      <div className="font-bold text-base" style={{ color: '#1F2A24' }}>{buyModal.item_name}</div>
-                      <div className="text-xs mt-0.5" style={{ color: '#5B6B63' }}>
+                      <div className="font-bold text-base" style={{ color: '#17211C' }}>{buyModal.item_name}</div>
+                      <div className="text-xs mt-0.5" style={{ color: '#5E6A65' }}>
                         {buyModal.listing_code} · {buyModal.seller_name || 'Campus Seller'}
                       </div>
                     </div>
@@ -420,13 +420,13 @@ export default function EWastePage() {
 
                   {/* Quick meta row */}
                   <div className="grid grid-cols-2 gap-3 mb-4">
-                    <div className="rounded-xl p-3" style={{ background: '#F9FAFB' }}>
-                      <div className="text-xs mb-1" style={{ color: '#5B6B63' }}>Category</div>
-                      <div className="text-sm font-semibold capitalize" style={{ color: '#1F2A24' }}>{buyModal.category}</div>
+                    <div className="rounded-xl p-3" style={{ background: '#FAF9F6' }}>
+                      <div className="text-xs mb-1" style={{ color: '#5E6A65' }}>Category</div>
+                      <div className="text-sm font-semibold capitalize" style={{ color: '#17211C' }}>{buyModal.category}</div>
                     </div>
-                    <div className="rounded-xl p-3" style={{ background: '#F9FAFB' }}>
-                      <div className="text-xs mb-1" style={{ color: '#5B6B63' }}>Condition</div>
-                      <div className="text-sm font-semibold capitalize" style={{ color: '#1F2A24' }}>{buyModal.condition}</div>
+                    <div className="rounded-xl p-3" style={{ background: '#FAF9F6' }}>
+                      <div className="text-xs mb-1" style={{ color: '#5E6A65' }}>Condition</div>
+                      <div className="text-sm font-semibold capitalize" style={{ color: '#17211C' }}>{buyModal.condition}</div>
                     </div>
                   </div>
 
@@ -436,22 +436,22 @@ export default function EWastePage() {
                       icon: any; color: string; bg: string; border: string;
                       label: string; headline: string; desc: string; impact: string; action: string;
                     }> = {
-                      resell:  { icon: Tag,       color: '#1B5E20', bg: '#F1F8F0', border: '#BBF7D0',
+                      resell:  { icon: Tag,       color: '#0E6B4E', bg: '#EAF5EF', border: '#BFE3D0',
                                  label: 'Resell',  headline: 'Ready to Resell',
                                  desc:  'AI assessed this item as fully functional with high resale value. It passed condition, cosmetic, and functionality checks.',
                                  impact: 'Keeps device in use — avoids ~18 kg CO₂ from manufacturing a replacement.',
                                  action: 'Collect & resell directly or list on a secondary market.' },
-                      repair:  { icon: Wrench,    color: '#2196F3', bg: '#E8F2FC', border: '#BFDBFE',
+                      repair:  { icon: Wrench,    color: '#1863DC', bg: '#EAF1FD', border: '#C4D8F7',
                                  label: 'Repair',  headline: 'Repairable Device',
                                  desc:  'AI detected partial defects (battery, screen, or board). With minor repairs this item can be fully restored.',
                                  impact: 'Repair extends device life by 2–4 years, saving ~12 kg CO₂.',
                                  action: 'Send to a CPCB-authorised repair centre in Indore.' },
-                      recycle: { icon: RefreshCw, color: '#D97706', bg: '#FDF3E3', border: '#FDE68A',
+                      recycle: { icon: RefreshCw, color: '#B45309', bg: '#FCF3E6', border: '#F2D9A6',
                                  label: 'Recycle', headline: 'Recommended for Recycling',
                                  desc:  'AI determined this item is past its useful life. Responsible recycling recovers valuable metals and prevents toxic landfill.',
                                  impact: 'Proper recycling recovers Au, Cu, Pd — worth ₹200–800 in raw materials.',
                                  action: 'Route to one of 12 CPCB-verified recyclers in Indore.' },
-                      donate:  { icon: Heart,     color: '#9333EA', bg: '#FAF5FF', border: '#DDD6FE',
+                      donate:  { icon: Heart,     color: '#0E7490', bg: '#E6F4F7', border: '#B8E0E8',
                                  label: 'Donate',  headline: 'Suitable for Donation',
                                  desc:  'AI classified this item as functional but dated. Donating extends its utility for educational or community use.',
                                  impact: 'Donation avoids disposal and benefits a recipient directly.',
@@ -473,22 +473,22 @@ export default function EWastePage() {
                           </div>
                           <div>
                             <div className="font-bold text-sm mb-0.5" style={{ color: t.color }}>{t.headline}</div>
-                            <div className="text-xs leading-relaxed" style={{ color: '#4B5563' }}>{t.desc}</div>
+                            <div className="text-xs leading-relaxed" style={{ color: '#3A4540' }}>{t.desc}</div>
                           </div>
                         </div>
                         <div className="mt-3 space-y-2">
-                          <div className="flex items-start gap-2 text-xs" style={{ color: '#5B6B63' }}>
-                            <Leaf size={11} className="mt-0.5 flex-shrink-0" style={{ color: '#1B5E20' }} />
+                          <div className="flex items-start gap-2 text-xs" style={{ color: '#5E6A65' }}>
+                            <Leaf size={11} className="mt-0.5 flex-shrink-0" style={{ color: '#0E6B4E' }} />
                             <span><span className="font-semibold">Environmental impact: </span>{t.impact}</span>
                           </div>
-                          <div className="flex items-start gap-2 text-xs" style={{ color: '#5B6B63' }}>
-                            <Info size={11} className="mt-0.5 flex-shrink-0" style={{ color: '#2196F3' }} />
+                          <div className="flex items-start gap-2 text-xs" style={{ color: '#5E6A65' }}>
+                            <Info size={11} className="mt-0.5 flex-shrink-0" style={{ color: '#1863DC' }} />
                             <span><span className="font-semibold">Recommended action: </span>{t.action}</span>
                           </div>
                         </div>
                         <div className="mt-3 pt-3 border-t flex items-center justify-between" style={{ borderColor: t.border }}>
-                          <span className="text-xs" style={{ color: '#5B6B63' }}>AI Estimated Value</span>
-                          <span className="text-sm font-bold" style={{ color: '#F59E0B' }}>
+                          <span className="text-xs" style={{ color: '#5E6A65' }}>AI Estimated Value</span>
+                          <span className="text-sm font-bold" style={{ color: '#B45309' }}>
                             ₹{Number(buyModal.ai_price_min).toLocaleString('en-IN')} – ₹{Number(buyModal.ai_price_max).toLocaleString('en-IN')}
                           </span>
                         </div>
@@ -496,7 +496,7 @@ export default function EWastePage() {
                     );
                   })()}
 
-                  <div className="rounded-xl p-3 mb-4 text-xs flex items-start gap-2" style={{ background: '#FFFBEB', color: '#92400E' }}>
+                  <div className="rounded-xl p-3 mb-4 text-xs flex items-start gap-2" style={{ background: '#FCF3E6', color: '#8A4A0B' }}>
                     <AlertTriangle size={12} className="flex-shrink-0 mt-0.5" />
                     By confirming, you agree to collect this item within <span className="font-semibold mx-1">5 working days</span>. Payment is handled directly between parties.
                   </div>
@@ -514,9 +514,9 @@ export default function EWastePage() {
                     </button>
                     <button onClick={handleBuy} disabled={buying === buyModal.id}
                       className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white flex items-center justify-center gap-2 disabled:opacity-60"
-                      style={{ background: '#1B5E20' }}>
+                      style={{ background: '#0E6B4E' }}>
                       {buying === buyModal.id
-                        ? <><span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" /> Confirming...</>
+                        ? <><span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" /> Confirming…</>
                         : <><ShoppingCart size={14} /> Confirm Purchase</>}
                     </button>
                   </div>

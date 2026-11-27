@@ -2,16 +2,19 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Recycle, Eye, EyeOff, Mail, Lock, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, AlertCircle, CheckCircle2, Loader2, ArrowRight } from 'lucide-react';
+import AuthAside from '../components/AuthAside';
+import Logo from '../components/Logo';
 
 const demoAccounts = [
-  { label: 'Admin',      email: 'admin@symbiosis.edu.in',  role: 'Admin' },
-  { label: 'Buyer',      email: 'buyer@greenfuel.in',      role: 'Buyer' },
-  { label: 'Dept Head',  email: 'suraj@symbiosis.edu.in',  role: 'Dept Head' },
-  { label: 'Recycler',   email: 'recycler@techrecycle.in', role: 'Recycler' },
+  { label: 'Admin',     email: 'admin@symbiosis.edu.in' },
+  { label: 'Dept head', email: 'suraj@symbiosis.edu.in' },
+  { label: 'Buyer',     email: 'buyer@greenfuel.in' },
+  { label: 'Recycler',  email: 'recycler@techrecycle.in' },
 ];
 
-// Demo password only for hackathon judging — remove before production
+// Demo password for the seeded accounts in db/seed.sql. Remove before production.
+const DEMO_PASSWORD = 'password123';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -25,8 +28,8 @@ export default function LoginPage() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(''); setSuccess('');
-    if (!email) { setError('Please enter your email address.'); return; }
-    if (!password) { setError('Please enter your password.'); return; }
+    if (!email) { setError('Enter your email address.'); return; }
+    if (!password) { setError('Enter your password.'); return; }
 
     setLoading(true);
     try {
@@ -36,16 +39,15 @@ export default function LoginPage() {
         body: JSON.stringify({ email, password }),
       });
       const data = await res.json();
-
       if (!res.ok) {
-        setError(data.error || 'Login failed. Please try again.');
+        setError(data.error || 'Sign-in failed. Please try again.');
       } else {
-        setSuccess(`Welcome back, ${data.user.name}!`);
-        localStorage.setItem('reloop_user', JSON.stringify(data.user));
-        setTimeout(() => router.push('/dashboard'), 800);
+        setSuccess(`Welcome back, ${data.user.name}.`);
+        try { localStorage.setItem('reloop_user', JSON.stringify(data.user)); } catch {}
+        setTimeout(() => router.push('/dashboard'), 500);
       }
     } catch {
-      setError('Network error. Please check your connection.');
+      setError('Network error. Check your connection and try again.');
     } finally {
       setLoading(false);
     }
@@ -53,144 +55,94 @@ export default function LoginPage() {
 
   const fillDemo = (acc: typeof demoAccounts[0]) => {
     setEmail(acc.email);
-    setPassword('password123');
+    setPassword(DEMO_PASSWORD);
     setError('');
   };
 
   return (
-    <div className="min-h-screen flex" style={{ background: '#F5F7F5' }}>
-      {/* Left Panel */}
-      <div className="hidden lg:flex flex-col justify-between w-[420px] p-10 text-white" style={{ background: '#1B5E20' }}>
-        <div>
-          <div className="flex items-center gap-3 mb-12">
-            <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
-              <Recycle size={20} color="white" />
-            </div>
-            <div>
-              <div className="text-xl font-bold" style={{ fontFamily: 'Georgia, serif' }}>ReLoop</div>
-              <div className="text-xs text-white/70">Circular Resource Mgmt</div>
-            </div>
-          </div>
+    <div className="flex min-h-screen" style={{ background: 'var(--canvas)' }}>
+      <AuthAside
+        headline="Turn campus waste into revenue you can audit."
+        lede="Sell used oil to verified buyers, route e-waste to the right place, and measure every litre of rain your roofs collect." />
 
-          <h2 className="text-3xl font-bold mb-4 leading-snug" style={{ fontFamily: 'Georgia, serif' }}>
-            Waste isn't waste until<br />no one's looking for it.
-          </h2>
-          <p className="text-white/70 text-sm leading-relaxed mb-8">
-            ReLoop unifies used cooking oil, e-waste, and rainwater into one AI-powered circular resource exchange — no new hardware required.
+      <main className="flex flex-1 items-center justify-center px-5 py-10 sm:px-8">
+        <div className="w-full max-w-[400px]">
+          <Link href="/" className="mb-10 inline-flex items-center gap-2.5 rounded-md lg:hidden" aria-label="ReLoop home">
+            <Logo className="h-8 w-8" tone="light" />
+            <span className="font-display text-[19px] font-semibold" style={{ color: 'var(--ink)' }}>ReLoop</span>
+          </Link>
+
+          <h1 className="font-display text-[30px] font-semibold leading-tight tracking-tight" style={{ color: 'var(--ink)' }}>Sign in</h1>
+          <p className="mt-2 text-[14.5px]" style={{ color: 'var(--muted)' }}>
+            New to ReLoop?{' '}
+            <Link href="/signup" className="font-medium underline-offset-4 hover:underline" style={{ color: 'var(--brand)' }}>Create an account</Link>
           </p>
 
-          <div className="space-y-4">
-            {[
-              { label: 'Oil Exchange', desc: 'AI-priced used oil marketplace' },
-              { label: 'E-Waste Market', desc: 'Smart triage + verified recyclers' },
-              { label: 'Rainwater AI', desc: 'Prophet-based harvest forecasting' },
-              { label: 'Zero New Hardware', desc: 'Pure software + API integration' },
-            ].map(({ label, desc }) => (
-              <div key={label} className="flex items-center gap-3">
-                <div className="w-2 h-2 rounded-full bg-amber-400 flex-shrink-0" />
-                <div>
-                  <span className="text-sm font-semibold">{label}</span>
-                  <span className="text-white/60 text-sm"> — {desc}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="text-white/50 text-xs">
-          Team EcoNova · Symbiosis University of Applied Sciences, Indore
-        </div>
-      </div>
-
-      {/* Right Panel */}
-      <div className="flex-1 flex items-center justify-center p-8">
-        <div className="w-full max-w-md">
-          {/* Mobile logo */}
-          <div className="flex items-center gap-2 mb-8 lg:hidden">
-            <div className="w-9 h-9 rounded-full flex items-center justify-center" style={{ background: '#1B5E20' }}>
-              <Recycle size={18} color="white" />
-            </div>
-            <span className="text-xl font-bold" style={{ fontFamily: 'Georgia, serif', color: '#1B5E20' }}>ReLoop</span>
-          </div>
-
-          <h1 className="text-2xl font-bold mb-1" style={{ color: '#1F2A24', fontFamily: 'Georgia, serif' }}>Sign in to your account</h1>
-          <p className="text-sm mb-7" style={{ color: '#5B6B63' }}>
-            Don't have an account?{' '}
-            <Link href="/signup" className="font-semibold hover:underline" style={{ color: '#1B5E20' }}>Create one free</Link>
-          </p>
-
-          {/* Demo accounts */}
-          <div className="mb-6">
-            <p className="text-xs font-medium mb-2" style={{ color: '#5B6B63' }}>Quick demo — click to fill credentials:</p>
-            <div className="grid grid-cols-2 gap-2">
-              {demoAccounts.map(acc => (
-                <button key={acc.email} onClick={() => fillDemo(acc)} type="button"
-                  className="text-xs py-2 px-3 rounded-xl border border-dashed border-gray-300 hover:border-green-600 hover:bg-green-50 transition-colors text-left">
-                  <div className="font-semibold" style={{ color: '#1B5E20' }}>{acc.label}</div>
-                  <div className="truncate" style={{ color: '#5B6B63' }}>{acc.email}</div>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Error / Success */}
-          {error && (
-            <div className="flex items-center gap-2 mb-4 p-3 rounded-xl text-sm" style={{ background: '#FEF2F2', color: '#DC2626' }}>
-              <AlertCircle size={16} className="flex-shrink-0" />
-              {error}
-            </div>
-          )}
-          {success && (
-            <div className="flex items-center gap-2 mb-4 p-3 rounded-xl text-sm" style={{ background: '#F1F8F0', color: '#1B5E20' }}>
-              <CheckCircle2 size={16} className="flex-shrink-0" />
-              {success}
-            </div>
-          )}
-
-          <form onSubmit={handleLogin} className="space-y-4">
+          <form onSubmit={handleLogin} className="mt-8 space-y-5" noValidate>
             <div>
-              <label className="text-xs font-semibold block mb-1.5" style={{ color: '#5B6B63' }}>EMAIL ADDRESS</label>
-              <div className="relative">
-                <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: '#9CA3AF' }} />
-                <input
-                  type="email" value={email} onChange={e => setEmail(e.target.value)}
-                  placeholder="you@institution.edu.in"
-                  className="w-full pl-10 pr-4 py-3 text-sm border border-gray-200 rounded-xl outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100 transition-all"
-                />
-              </div>
+              <label htmlFor="email" className="mb-1.5 block text-[13.5px] font-medium" style={{ color: 'var(--ink)' }}>Email</label>
+              <input id="email" name="email" type="email" autoComplete="email" inputMode="email" spellCheck={false}
+                value={email} onChange={e => setEmail(e.target.value)} placeholder="you@institution.edu.in"
+                aria-invalid={!!error && !email}
+                className="h-12 w-full rounded-xl border bg-white px-4 text-[15px] outline-none"
+                style={{ borderColor: 'var(--hairline)' }} />
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-semibold" style={{ color: '#5B6B63' }}>PASSWORD</label>
-                <button type="button" className="text-xs font-medium hover:underline" style={{ color: '#1B5E20' }}>
-                  Forgot password?
-                </button>
-              </div>
+              <label htmlFor="password" className="mb-1.5 block text-[13.5px] font-medium" style={{ color: 'var(--ink)' }}>Password</label>
               <div className="relative">
-                <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: '#9CA3AF' }} />
-                <input
-                  type={showPwd ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full pl-10 pr-11 py-3 text-sm border border-gray-200 rounded-xl outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100 transition-all"
-                />
+                <input id="password" name="password" type={showPwd ? 'text' : 'password'} autoComplete="current-password"
+                  value={password} onChange={e => setPassword(e.target.value)}
+                  aria-invalid={!!error && !password}
+                  className="h-12 w-full rounded-xl border bg-white pl-4 pr-12 text-[15px] outline-none"
+                  style={{ borderColor: 'var(--hairline)' }} />
                 <button type="button" onClick={() => setShowPwd(v => !v)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2" style={{ color: '#9CA3AF' }}>
-                  {showPwd ? <EyeOff size={16} /> : <Eye size={16} />}
+                  aria-label={showPwd ? 'Hide password' : 'Show password'} aria-pressed={showPwd}
+                  className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg hover:bg-gray-50"
+                  style={{ color: 'var(--subtle)' }}>
+                  {showPwd ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
               </div>
+            </div>
+
+            <div aria-live="polite">
+              {error && (
+                <div role="alert" className="flex items-start gap-2 rounded-xl px-3.5 py-3 text-[14px]" style={{ background: 'var(--danger-wash)', color: 'var(--danger)' }}>
+                  <AlertCircle size={16} className="mt-0.5 flex-shrink-0" aria-hidden /> {error}
+                </div>
+              )}
+              {success && (
+                <div className="flex items-start gap-2 rounded-xl px-3.5 py-3 text-[14px]" style={{ background: 'var(--brand-wash)', color: 'var(--brand)' }}>
+                  <CheckCircle2 size={16} className="mt-0.5 flex-shrink-0" aria-hidden /> {success}
+                </div>
+              )}
             </div>
 
             <button type="submit" disabled={loading}
-              className="w-full py-3 rounded-xl text-sm font-semibold text-white flex items-center justify-center gap-2 transition-opacity disabled:opacity-70"
-              style={{ background: '#1B5E20' }}>
-              {loading ? <><Loader2 size={16} className="animate-spin" /> Signing in...</> : 'Sign In'}
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl text-[15px] font-medium text-white hover:brightness-110 disabled:opacity-70"
+              style={{ background: 'var(--brand)' }}>
+              {loading ? <><Loader2 size={16} className="animate-spin" aria-hidden /> Signing in…</> : <>Sign in <ArrowRight size={16} aria-hidden /></>}
             </button>
           </form>
 
-
+          <section aria-labelledby="demo-heading" className="mt-10 border-t pt-6" style={{ borderColor: 'var(--hairline)' }}>
+            <h2 id="demo-heading" className="font-mono text-[11px] font-medium uppercase tracking-[0.12em]" style={{ color: 'var(--subtle)' }}>
+              Try a demo account
+            </h2>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              {demoAccounts.map(acc => (
+                <button key={acc.email} type="button" onClick={() => fillDemo(acc)}
+                  className="min-h-[52px] rounded-xl border bg-white px-3 py-2 text-left hover:-translate-y-px hover:border-[var(--brand-line)] hover:bg-[var(--brand-wash)]"
+                  style={{ borderColor: 'var(--hairline)' }}>
+                  <span className="block text-[13.5px] font-medium" style={{ color: 'var(--ink)' }}>{acc.label}</span>
+                  <span className="block truncate text-[12px]" style={{ color: 'var(--muted)' }}>{acc.email}</span>
+                </button>
+              ))}
+            </div>
+            <p className="mt-3 text-[12.5px]" style={{ color: 'var(--muted)' }}>Fills the form with the seeded account and its password.</p>
+          </section>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

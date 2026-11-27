@@ -2,6 +2,7 @@
 import { Bell, Calendar, X, CheckCircle2, Recycle, Package } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 function timeAgo(date: Date) {
   const diff = (Date.now() - new Date(date).getTime()) / 1000;
@@ -38,33 +39,36 @@ export default function TopBar({ title, date }: { title: string; date?: string }
   const dismiss  = (id: string) => setDismissed(prev => new Set([...prev, id]));
 
   return (
-    <div className="flex items-center justify-between mb-6">
-      <div className="flex items-center gap-3">
-        <h1 className="text-2xl font-bold" style={{ color: '#1F2A24', fontFamily: 'Georgia, serif' }}>{title}</h1>
+    <div className="mb-7 flex items-center justify-between gap-4">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+        <h1 className="font-display text-[26px] font-semibold leading-tight tracking-tight sm:text-[30px]" style={{ color: 'var(--ink)' }}>{title}</h1>
         {date && (
-          <span className="text-sm px-3 py-1 rounded-full border border-gray-200 bg-white" style={{ color: '#5B6B63' }}>{date}</span>
+          <span className="rounded-full border bg-white px-2.5 py-0.5 font-mono text-[11.5px] uppercase tracking-wider"
+            style={{ color: 'var(--muted)', borderColor: 'var(--hairline)' }}>{date}</span>
         )}
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-shrink-0 items-center gap-2">
         {/* Notifications */}
         <div className="relative" ref={dropRef}>
-          <button onClick={() => setShowNotifs(v => !v)}
-            className="relative w-9 h-9 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition-colors">
-            <Bell size={16} style={{ color: showNotifs ? '#1B5E20' : '#5B6B63' }} />
+          <button type="button" onClick={() => setShowNotifs(v => !v)}
+            aria-label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'} aria-expanded={showNotifs}
+            className="relative flex h-11 w-11 items-center justify-center rounded-xl border bg-white transition-colors hover:bg-gray-50"
+            style={{ borderColor: 'var(--hairline)' }}>
+            <Bell size={16} style={{ color: showNotifs ? '#0E6B4E' : '#5E6A65' }} />
             {unread > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full text-white text-[10px] font-bold flex items-center justify-center" style={{ background: '#DC2626' }}>
+              <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full text-white text-[10px] font-bold flex items-center justify-center" style={{ background: '#C62828' }}>
                 {unread}
               </span>
             )}
           </button>
 
           {showNotifs && (
-            <div className="absolute right-0 top-11 w-80 bg-white rounded-2xl shadow-xl border border-gray-100 z-50 overflow-hidden">
+            <div className="absolute right-0 top-[52px] z-50 w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl">
               <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
-                <span className="text-sm font-bold" style={{ color: '#1F2A24' }}>Notifications</span>
+                <span className="text-sm font-bold" style={{ color: '#17211C' }}>Notifications</span>
                 {unread > 0 && (
-                  <button onClick={markRead} className="text-xs font-medium" style={{ color: '#1B5E20' }}>Mark all read</button>
+                  <button onClick={markRead} className="text-xs font-medium" style={{ color: '#0E6B4E' }}>Mark all read</button>
                 )}
               </div>
               <div className="max-h-80 overflow-y-auto">
@@ -72,24 +76,23 @@ export default function TopBar({ title, date }: { title: string; date?: string }
                   <div className="py-8 text-center text-sm text-gray-400">No notifications</div>
                 ) : visible.map(n => {
                   const Icon = n.title.includes('Listing') ? Package : n.title.includes('Completed') ? CheckCircle2 : Recycle;
-                  const color = n.title.includes('Completed') ? '#1B5E20' : n.title.includes('Listing') ? '#2196F3' : '#F59E0B';
-                  const bg    = n.title.includes('Completed') ? '#F1F8F0'  : n.title.includes('Listing') ? '#E8F2FC' : '#FDF3E3';
+                  const color = n.title.includes('Completed') ? '#0E6B4E' : n.title.includes('Listing') ? '#1863DC' : '#B45309';
+                  const bg    = n.title.includes('Completed') ? '#EAF5EF'  : n.title.includes('Listing') ? '#EAF1FD' : '#FCF3E6';
                   return (
                     <div key={n.id}
-                      className={`flex items-start gap-3 px-4 py-3 border-b border-gray-50 last:border-0 transition-colors cursor-pointer hover:bg-gray-50 ${!n.read ? 'bg-gray-50/80' : ''}`}
-                      onClick={() => { setShowNotifs(false); router.push(n.href || '/schedule'); }}>
+                      className={`flex items-start gap-3 px-4 py-3 border-b border-gray-50 last:border-0 transition-colors hover:bg-gray-50 ${!n.read ? 'bg-gray-50/80' : ''}`}>
                       <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5" style={{ background: bg }}>
-                        <Icon size={14} style={{ color }} />
+                        <Icon size={14} style={{ color }} aria-hidden />
                       </div>
-                      <div className="flex-1 min-w-0">
+                      <Link href={n.href || '/schedule'} onClick={() => setShowNotifs(false)} className="flex-1 min-w-0 rounded-md">
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-semibold truncate" style={{ color: '#1F2A24' }}>{n.title}</span>
-                          {!n.read && <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: '#1B5E20' }} />}
+                          <span className="text-sm font-semibold truncate" style={{ color: '#17211C' }}>{n.title}</span>
+                          {!n.read && <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: '#0E6B4E' }} />}
                         </div>
-                        <p className="text-xs mt-0.5 leading-relaxed" style={{ color: '#6B7280' }}>{n.message}</p>
-                        <span className="text-xs" style={{ color: '#9CA3AF' }}>{timeAgo(n.time)}</span>
-                      </div>
-                      <button onClick={e => { e.stopPropagation(); dismiss(n.id); }} className="text-gray-300 hover:text-gray-500 mt-0.5">
+                        <p className="text-xs mt-0.5 leading-relaxed" style={{ color: '#5E6A65' }}>{n.message}</p>
+                        <span className="text-xs" style={{ color: '#6B7570' }}>{timeAgo(n.time)}</span>
+                      </Link>
+                      <button type="button" aria-label="Dismiss notification" onClick={e => { e.stopPropagation(); dismiss(n.id); }} className="-m-2 p-2 text-gray-400 hover:text-gray-600">
                         <X size={13} />
                       </button>
                     </div>
@@ -97,8 +100,8 @@ export default function TopBar({ title, date }: { title: string; date?: string }
                 })}
               </div>
               <div className="px-4 py-2.5 border-t border-gray-100">
-                <button onClick={() => { setShowNotifs(false); router.push('/schedule'); }}
-                  className="text-xs font-medium w-full text-center" style={{ color: '#1B5E20' }}>
+                <button type="button" onClick={() => { setShowNotifs(false); router.push('/schedule'); }}
+                  className="text-xs font-medium w-full text-center" style={{ color: '#0E6B4E' }}>
                   View all activity
                 </button>
               </div>
@@ -107,9 +110,10 @@ export default function TopBar({ title, date }: { title: string; date?: string }
         </div>
 
         {/* Calendar */}
-        <button onClick={() => router.push('/schedule')} title="Schedule Pickup"
-          className="w-9 h-9 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition-colors">
-          <Calendar size={16} style={{ color: '#5B6B63' }} />
+        <button type="button" onClick={() => router.push('/schedule')} aria-label="Schedule a pickup" title="Schedule a pickup"
+          className="flex h-11 w-11 items-center justify-center rounded-xl border bg-white transition-colors hover:bg-gray-50"
+          style={{ borderColor: 'var(--hairline)' }}>
+          <Calendar size={16} style={{ color: '#5E6A65' }} />
         </button>
       </div>
     </div>

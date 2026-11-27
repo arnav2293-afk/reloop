@@ -1,35 +1,29 @@
-'use client';
 import Link from 'next/link';
-import { Recycle, Home, ArrowLeft } from 'lucide-react';
+import Logo from './components/Logo';
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen flex items-center justify-center" style={{ background: '#F5F7F5' }}>
-      <div className="text-center max-w-md px-6">
-        <div className="w-24 h-24 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-lg"
-          style={{ background: '#1B5E20' }}>
-          <Recycle size={44} color="white" />
-        </div>
-        <div className="text-8xl font-black mb-2" style={{ color: '#1B5E20', fontFamily: 'Georgia, serif' }}>404</div>
-        <div className="text-xl font-bold mb-3" style={{ color: '#1F2A24' }}>Page Not Found</div>
-        <p className="text-sm mb-8" style={{ color: '#5B6B63' }}>
-          Looks like this resource has already been recycled.<br />
-          Let's get you back to the circular economy.
+    <main className="flex min-h-screen items-center justify-center px-6" style={{ background: 'var(--canvas)' }}>
+      <div className="max-w-md text-center">
+        <Logo className="mx-auto h-12 w-12" tone="light" />
+        <p className="mt-8 font-mono text-[12px] uppercase tracking-[0.14em]" style={{ color: 'var(--subtle)' }}>Error 404</p>
+        <h1 className="mt-2 font-display text-[36px] font-semibold leading-tight tracking-tight" style={{ color: 'var(--ink)' }}>
+          This page isn’t here
+        </h1>
+        <p className="mt-3 text-[15px]" style={{ color: 'var(--muted)' }}>
+          The link may be old or mistyped. Head back to your dashboard to keep going.
         </p>
-        <div className="flex items-center justify-center gap-3">
-          <button onClick={() => history.back()}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold border border-gray-200 bg-white hover:bg-gray-50 transition-colors"
-            style={{ color: '#5B6B63' }}>
-            <ArrowLeft size={15} /> Go Back
-          </button>
-          <Link href="/dashboard"
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white transition-opacity hover:opacity-90"
-            style={{ background: '#1B5E20' }}>
-            <Home size={15} /> Dashboard
+        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+          <Link href="/dashboard" className="inline-flex h-11 items-center justify-center rounded-xl px-5 text-[14.5px] font-medium text-white hover:brightness-110"
+            style={{ background: 'var(--brand)' }}>
+            Go to dashboard
+          </Link>
+          <Link href="/login" className="inline-flex h-11 items-center justify-center rounded-xl border bg-white px-5 text-[14.5px] font-medium hover:bg-gray-50"
+            style={{ borderColor: 'var(--hairline)', color: 'var(--ink)' }}>
+            Sign in
           </Link>
         </div>
-        <p className="text-xs mt-8" style={{ color: '#9CA3AF' }}>ReLoop · Team EcoNova · Green Tech Hackathon 2026</p>
       </div>
-    </div>
+    </main>
   );
 }
