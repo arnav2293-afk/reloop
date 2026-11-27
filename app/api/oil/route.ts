@@ -4,8 +4,9 @@ import { getUserFromToken } from '@/lib/auth';
 
 export async function GET() {
   const authUser = await getUserFromToken();
-  const userId = authUser?.id ?? 1;
-  const role = authUser?.role ?? 'buyer';
+  if (!authUser) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const userId = authUser.id;
+  const role = authUser.role;
   const isBuyer = role === 'buyer';
   const client = await pool.connect();
   try {
@@ -56,7 +57,9 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   const authUser = await getUserFromToken();
-  const userId = authUser?.id ?? 1;
+  if (!authUser) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!['admin', 'dept_head'].includes(authUser.role)) return NextResponse.json({ error: 'Only department heads and admins can list oil.' }, { status: 403 });
+  const userId = authUser.id;
   const body = await req.json();
   const { oil_type, quantity_liters, grade, ai_price_min, ai_price_max } = body;
   const client = await pool.connect();

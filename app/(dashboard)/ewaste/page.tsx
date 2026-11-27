@@ -29,6 +29,7 @@ export default function EWastePage() {
   const [buying, setBuying] = useState<number | null>(null);
   const [buyModal, setBuyModal] = useState<any | null>(null);
   const [buyDone, setBuyDone] = useState(false);
+  const [buyError, setBuyError] = useState<string | null>(null);
 
   // AI Triage Estimator state
   const [estCat, setEstCat] = useState('laptop');
@@ -113,12 +114,19 @@ export default function EWastePage() {
   const handleBuy = async () => {
     if (!buyModal) return;
     setBuying(buyModal.id);
-    await fetch('/api/ewaste/buy', {
+    setBuyError(null);
+    const res = await fetch('/api/ewaste/buy', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ listing_id: buyModal.id }),
-    });
+    }).catch(() => null);
     setBuying(null);
+    if (!res || !res.ok) {
+      const body = res ? await res.json().catch(() => ({})) : {};
+      setBuyError(body.error || 'Purchase failed. Please try again.');
+      load();
+      return;
+    }
     setBuyDone(true);
     setTimeout(() => { setBuyDone(false); setBuyModal(null); load(); }, 1800);
   };
@@ -493,8 +501,14 @@ export default function EWastePage() {
                     By confirming, you agree to collect this item within <span className="font-semibold mx-1">5 working days</span>. Payment is handled directly between parties.
                   </div>
 
+                  {buyError && (
+                    <div role="alert" className="rounded-xl p-3 mb-4 text-xs font-semibold" style={{ background: '#FEF2F2', color: '#B91C1C' }}>
+                      {buyError}
+                    </div>
+                  )}
+
                   <div className="flex gap-3">
-                    <button onClick={() => setBuyModal(null)}
+                    <button onClick={() => { setBuyModal(null); setBuyError(null); }}
                       className="flex-1 py-2.5 rounded-xl text-sm font-semibold border border-gray-200 text-gray-600 hover:bg-gray-50">
                       Cancel
                     </button>

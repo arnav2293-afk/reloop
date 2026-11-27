@@ -4,8 +4,9 @@ import { getUserFromToken } from '@/lib/auth';
 
 export async function GET() {
   const authUser = await getUserFromToken();
-  const userId = authUser?.id ?? 1;
-  const role = authUser?.role ?? 'buyer';
+  if (!authUser) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const userId = authUser.id;
+  const role = authUser.role;
   const client = await pool.connect();
   try {
     // dept_head sees all pickups from their institution
@@ -39,7 +40,8 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   const authUser = await getUserFromToken();
-  const userId = authUser?.id ?? 1;
+  if (!authUser) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const userId = authUser.id;
   const body = await req.json();
   const { pickup_type, quantity, scheduled_date, time_slot } = body;
   const client = await pool.connect();
@@ -57,7 +59,9 @@ export async function POST(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   const authUser = await getUserFromToken();
-  const userId = authUser?.id ?? 1;
+  if (!authUser) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const userId = authUser.id;
+  const role = authUser.role;
   const body = await req.json();
   const { id, status, tpc_reading, verified_grade, verified_quantity, driver_note, driver_name } = body;
   const client = await pool.connect();

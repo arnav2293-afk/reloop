@@ -5,7 +5,8 @@ import { getUserFromToken } from '@/lib/auth';
 // GET — all bids placed by the logged-in buyer
 export async function GET() {
   const authUser = await getUserFromToken();
-  const userId = authUser?.id ?? 1;
+  if (!authUser) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const userId = authUser.id;
   const client = await pool.connect();
   try {
     const result = await client.query(`
@@ -49,6 +50,7 @@ export async function DELETE(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const authUser = await getUserFromToken();
   if (!authUser) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (authUser.role !== 'buyer') return NextResponse.json({ error: 'Only verified buyers can place bids.' }, { status: 403 });
   const { listing_id, bid_price } = await req.json();
   if (!listing_id || !bid_price) return NextResponse.json({ error: 'Missing fields' }, { status: 400 });
   const client = await pool.connect();

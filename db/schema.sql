@@ -61,6 +61,10 @@ CREATE TABLE pickups (
   certificate_url TEXT,
   revenue NUMERIC(10,2),
   buyer_name VARCHAR(100),
+  tpc_reading NUMERIC(5,2),
+  verified_grade VARCHAR(10),
+  verified_quantity VARCHAR(50),
+  driver_note TEXT,
   created_at TIMESTAMP DEFAULT NOW()
 );
 
@@ -79,6 +83,14 @@ CREATE TABLE ewaste_listings (
   status VARCHAR(20) DEFAULT 'pending' CHECK (status IN ('pending', 'listed', 'matched', 'completed', 'cancelled')),
   photo_url TEXT,
   notes TEXT,
+  buyer_id INTEGER REFERENCES users(id),
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE ewaste_orders (
+  id SERIAL PRIMARY KEY,
+  listing_id INTEGER REFERENCES ewaste_listings(id),
+  buyer_id INTEGER REFERENCES users(id),
   created_at TIMESTAMP DEFAULT NOW()
 );
 

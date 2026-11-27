@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server';
 import pool from '@/lib/db';
+import { requireUser } from '@/lib/auth';
 const query = (text: string, params?: any[]) => pool.query(text, params);
 
 export async function GET() {
+  const { error } = await requireUser(['admin']);
+  if (error) return error;
   try {
     const users = await query(`
       SELECT
@@ -50,11 +53,28 @@ export async function GET() {
   }
 }
 
+// An admin may manage users of their own institution and network partners
+// (buyers / recyclers, who have no institution), but never their own account.
+async function canManage(adminId: number, targetId: number) {
+  if (Number(targetId) === Number(adminId)) return 'You cannot change or delete your own account.';
+  const r = await query(
+    `SELECT t.id FROM users t, users a
+     WHERE t.id = $1 AND a.id = $2
+       AND (t.institution_id IS NULL OR t.institution_id = a.institution_id)`,
+    [targetId, adminId]
+  );
+  return r.rows.length ? null : 'User not found.';
+}
+
 export async function PATCH(req: Request) {
+  const { user, error } = await requireUser(['admin']);
+  if (error) return error;
   try {
     const { id, role } = await req.json();
     const valid = ['admin', 'dept_head', 'buyer', 'recycler'];
     if (!valid.includes(role)) return NextResponse.json({ error: 'Invalid role' }, { status: 400 });
+    const denied = await canManage(user.id, id);
+    if (denied) return NextResponse.json({ error: denied }, { status: denied.startsWith('You') ? 403 : 404 });
     await query('UPDATE users SET role = $1 WHERE id = $2', [role, id]);
     return NextResponse.json({ ok: true });
   } catch (e) {
@@ -64,8 +84,12 @@ export async function PATCH(req: Request) {
 }
 
 export async function DELETE(req: Request) {
+  const { user, error } = await requireUser(['admin']);
+  if (error) return error;
   try {
     const { id } = await req.json();
+    const denied = await canManage(user.id, id);
+    if (denied) return NextResponse.json({ error: denied }, { status: denied.startsWith('You') ? 403 : 404 });
     await query('DELETE FROM users WHERE id = $1', [id]);
     return NextResponse.json({ ok: true });
   } catch (e) {

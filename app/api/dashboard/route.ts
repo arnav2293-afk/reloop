@@ -4,7 +4,8 @@ import { getUserFromToken } from '@/lib/auth';
 
 export async function GET() {
   const authUser = await getUserFromToken();
-  const userId = authUser?.id ?? 1;
+  if (!authUser) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const userId = authUser.id;
   const client = await pool.connect();
   try {
     const institutionRes = await client.query('SELECT institution_id FROM users WHERE id = $1', [userId]);

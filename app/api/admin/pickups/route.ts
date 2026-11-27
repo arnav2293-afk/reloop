@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import pool from '@/lib/db';
-import { getUserFromToken } from '@/lib/auth';
+import { requireUser } from '@/lib/auth';
 
 // GET — all pickups across institution for admin
 export async function GET() {
-  const authUser = await getUserFromToken();
-  if (!authUser) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const { user: authUser, error } = await requireUser(['admin']);
+  if (error) return error;
   const client = await pool.connect();
   try {
     const instRes = await client.query('SELECT institution_id FROM users WHERE id=$1', [authUser.id]);
@@ -28,8 +28,8 @@ export async function GET() {
 
 // PATCH — admin verifies a pickup (any in institution)
 export async function PATCH(req: NextRequest) {
-  const authUser = await getUserFromToken();
-  if (!authUser) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const { user: authUser, error } = await requireUser(['admin']);
+  if (error) return error;
   const { id, tpc_reading, verified_grade, verified_quantity, driver_note, driver_name } = await req.json();
   const client = await pool.connect();
   try {
@@ -38,8 +38,12 @@ export async function PATCH(req: NextRequest) {
         tpc_reading=$1, verified_grade=$2, verified_quantity=$3,
         driver_note=$4, status='confirmed',
         driver_name=COALESCE($5, driver_name)
-      WHERE id=$6 RETURNING *
-    `, [tpc_reading, verified_grade, verified_quantity, driver_note, driver_name, id]);
+      WHERE id=$6
+        AND user_id IN (SELECT id FROM users
+                        WHERE institution_id = (SELECT institution_id FROM users WHERE id=$7))
+      RETURNING *
+    `, [tpc_reading, verified_grade, verified_quantity, driver_note, driver_name, id, authUser.id]);
+    if (!result.rows[0]) return NextResponse.json({ error: 'Pickup not found' }, { status: 404 });
     if (result.rows[0]?.listing_id && verified_grade) {
       await client.query('UPDATE oil_listings SET grade=$1 WHERE id=$2', [verified_grade, result.rows[0].listing_id]);
     }

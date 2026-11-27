@@ -70,12 +70,22 @@ router.post('/buy', async (req: Request, res: Response) => {
   if (!listing_id) { res.status(400).json({ error: 'Missing listing_id' }); return; }
   const client = await pool.connect();
   try {
+    await client.query('BEGIN');
     const result = await client.query(
       `UPDATE ewaste_listings SET status='matched', buyer_id=$1 WHERE id=$2 AND status='listed' RETURNING *`,
       [userId, listing_id]
     );
-    if (result.rows.length === 0) { res.status(404).json({ error: 'Listing not available' }); return; }
+    if (result.rows.length === 0) {
+      await client.query('ROLLBACK');
+      res.status(404).json({ error: 'Listing not available' }); return;
+    }
+    await client.query('INSERT INTO ewaste_orders (listing_id, buyer_id) VALUES ($1,$2)', [listing_id, userId]);
+    await client.query('COMMIT');
     res.json(result.rows[0]);
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    console.error(err);
+    res.status(500).json({ error: 'Purchase failed' });
   } finally { client.release(); }
 });
 
