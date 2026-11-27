@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import Logo from './Logo';
 
 // Left panel on sign-in and sign-up: the brand, one claim, and a real slice of the product
@@ -16,10 +15,10 @@ export default function AuthAside({ headline, lede }: { headline: string; lede: 
   return (
     <aside className="relative hidden w-[46%] max-w-[640px] flex-col justify-between overflow-hidden p-12 text-white lg:flex"
       style={{ background: 'var(--brand-deep)' }}>
-      <Link href="/" className="inline-flex w-fit items-center gap-2.5 rounded-md" aria-label="ReLoop home">
+      <a href="/" className="inline-flex w-fit items-center gap-2.5 rounded-md" aria-label="ReLoop home">
         <Logo className="h-9 w-9" />
         <span className="font-display text-[21px] font-semibold tracking-tight">ReLoop</span>
-      </Link>
+      </a>
 
       <div>
         <p className="font-display text-[40px] font-medium leading-[1.08] tracking-[-0.02em] xl:text-[46px]">{headline}</p>

@@ -11,7 +11,11 @@ Sell used oil to verified buyers, route e-waste to resale, repair, donation or r
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14%2B-4169E1?logo=postgresql&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 
-[Deploy your own](#deployment) · [Run locally](#running-locally) · [Project report](docs/report/ReLoop_Project_Report.pdf)
+### [Live demo → reloop-tan.vercel.app](https://reloop-tan.vercel.app)
+
+Sign in with a demo account: `admin@symbiosis.edu.in` / `password123`
+
+[Run locally](#running-locally) · [Deploy your own](#deployment) · [Project report](docs/report/ReLoop_Project_Report.pdf)
 
 </div>
 
@@ -59,6 +63,12 @@ There are four roles: **Institution Admin**, **Department Head**, **Verified Buy
 | Landing page | Static HTML in `public/landing`, served at `/` |
 
 ![Architecture](docs/architecture.png)
+
+## Live demo
+
+The app is deployed on Vercel with a Neon PostgreSQL database: **https://reloop-tan.vercel.app**
+
+The landing page is public. Use any demo account below (password `password123`) or the one-click buttons on the sign-in page to explore each role.
 
 ## Running locally
 

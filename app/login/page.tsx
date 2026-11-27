@@ -67,10 +67,10 @@ export default function LoginPage() {
 
       <main className="flex flex-1 items-center justify-center px-5 py-10 sm:px-8">
         <div className="w-full max-w-[400px]">
-          <Link href="/" className="mb-10 inline-flex items-center gap-2.5 rounded-md lg:hidden" aria-label="ReLoop home">
+          <a href="/" className="mb-10 inline-flex items-center gap-2.5 rounded-md lg:hidden" aria-label="ReLoop home">
             <Logo className="h-8 w-8" tone="light" />
             <span className="font-display text-[19px] font-semibold" style={{ color: 'var(--ink)' }}>ReLoop</span>
-          </Link>
+          </a>
 
           <h1 className="font-display text-[30px] font-semibold leading-tight tracking-tight" style={{ color: 'var(--ink)' }}>Sign in</h1>
           <p className="mt-2 text-[14.5px]" style={{ color: 'var(--muted)' }}>
